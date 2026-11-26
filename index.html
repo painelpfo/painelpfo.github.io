@@ -43,27 +43,39 @@
   #paredeTodo { position:absolute; left:0; top:0; z-index:20; opacity:0; visibility:hidden; transition:opacity .9s, visibility 0s linear .9s; background:#000; }
   #paredeTodo.on { opacity:1; visibility:visible; transition:opacity .9s; }
 
+  /* identificação da TV (código grande) */
+  #ident { position:fixed; inset:0; z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center;
+    gap:2vh; background:rgba(0,0,0,.88); text-align:center; }
+  #ident.fixo { background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); }
+  #ident .cod { font-size:28vh; font-weight:900; letter-spacing:.08em; line-height:1; color:#22c55e; font-variant-numeric:tabular-nums; }
+  #ident .onde { font-size:6vh; font-weight:700; }
+  #ident .dica { font-size:2.6vh; opacity:.65; max-width:80vw; }
+
   #offline { position:fixed; left:1%; bottom:2%; z-index:50; display:none; padding:.4em .9em; border-radius:99px;
     background:rgba(220,38,38,.85); font-size:14px; }
 </style>
 </head>
 <body>
 <div id="parede"></div>
+<div id="ident"><div class="onde" id="identOnde"></div><div class="cod" id="identCod"></div><div class="dica" id="identDica"></div></div>
 <div id="offline">Sem conexão — mostrando o último conteúdo</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="render.js"></script>
 <script>
-/*  COMO USAR NO PC DAS TVs   (?b=CÓDIGO escolhe o bloco/setor)
-    - 1 janela cobrindo as TVs todas  → link normal (o site divide em zonas conforme a configuração)
-    - 1 janela por TV                 → ?tela=1 , ?tela=2 ...  (cada janela mostra só a sua TV)   */
+/*  COMO USAR NO PC DAS TVs
+    - painelpfo.github.io        → a TV ganha um código (?t=K7P2) e espera ser colocada num bloco pelo painel
+    - ?t=CÓDIGO                  → TV já cadastrada: mostra a sua parte do bloco onde foi colocada
+    - ?b=1                       → (alternativa) 1 janela cobrindo o bloco inteiro                       */
 const cfg = window.TV_CONFIG;
 const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
 const $ = id => document.getElementById(id);
 const P = new URLSearchParams(location.search);
-const SO_TELA = parseInt(P.get("tela")) || 0;      // 0 = todas nesta janela
-const BLOCO = (P.get("b") || P.get("bloco") || "").toLowerCase();   // ?b=1  → qual bloco/setor
+let SO_TELA = parseInt(P.get("tela")) || 0;      // 0 = todas nesta janela
+let BLOCO = (P.get("b") || P.get("bloco") || "").toLowerCase();   // ?b=1  → qual bloco/setor
+const TELA_COD = (P.get("t") || "").toUpperCase();                 // ?t=K7P2 → TV cadastrada
+let montadoCom = "";
 
 let config = { grade: "4x1", parede_min: 10, relogio: true };
 let lista = [], versao = "", assinatura = "";
@@ -78,6 +90,7 @@ const dataExt = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", 
 /* ---------- Monta as zonas (uma por TV) ---------- */
 function montarParede() {
   const g = (P.get("grade") || config.grade || "4x1").match(/^(\d+)x(\d+)$/) || [0, 4, 1];
+  montadoCom = (config.grade || "") + "|" + SO_TELA;
   COLS = +g[1]; ROWS = +g[2];
   const el = $("parede");
   el.innerHTML = "";
@@ -93,7 +106,7 @@ function montarParede() {
     z.innerHTML = `<div class="camadas"></div><div class="relogio-mini"></div><div class="barra"><i></i></div>`;
     el.appendChild(z);
     zonas.push(new Zona(z, n));
-    if (P.get("numeros") !== "0") {
+    if (P.get("numeros") !== "0" && !TELA_COD) {
       const num = document.createElement("div"); num.className = "num"; num.textContent = "TV " + n;
       z.appendChild(num); setTimeout(() => num.remove(), 15000);
     }
@@ -333,7 +346,7 @@ async function carregar() {
   if (nova === assinatura) return;
   await preCarregar(r2.data.flatMap(imagensDe));
 
-  const gradeMudou = !zonas.length || (r1.data && r1.data.grade !== config.grade);
+  const gradeMudou = !zonas.length || (r1.data && (r1.data.grade + "|" + SO_TELA) !== montadoCom);
   assinatura = nova;
   if (r1.data) config = r1.data;
   lista = r2.data;
@@ -345,7 +358,49 @@ async function carregar() {
   tique();
 }
 
+let identificando = false;
+function mostrarIdent(info, fixo) {
+  const el = $("ident");
+  el.classList.toggle("fixo", !!fixo);
+  el.style.display = "flex";
+  $("identCod").textContent = info.codigo || TELA_COD;
+  $("identOnde").textContent = info.bloco ? `${info.bloco_nome} · TV ${info.posicao}` : "TV nova";
+  $("identDica").textContent = info.bloco ? (info.nome || "") : "Abra o painel (admin) → Parede de TVs → escolha este código na posição desta TV.";
+}
+
+async function verificarTela() {
+  const { data, error } = await sb.rpc("tv_tela", { p_codigo: TELA_COD });
+  if (error || !data) { conexao(false); return; }
+  conexao(true);
+  if (!data.existe) {   // esta TV foi apagada no painel: pega um código novo
+    $("identOnde").textContent = "Esta TV foi removida do painel";
+    $("identCod").textContent = "…"; $("identDica").textContent = "Gerando um código novo…";
+    $("ident").style.display = "flex"; $("ident").classList.add("fixo");
+    setTimeout(registrar, 3000); return;
+  }
+  if (!data.bloco || !data.posicao) {   // ainda sem lugar
+    mostrarIdent(data, true);
+    lista = []; BLOCO = ""; return;
+  }
+  if (data.identificar) mostrarIdent(data, false); else $("ident").style.display = "none";
+  const mudouLugar = BLOCO !== data.bloco || SO_TELA !== data.posicao;
+  BLOCO = data.bloco; SO_TELA = data.posicao;
+  if (mudouLugar) { assinatura = ""; versao = ""; }
+  if (data.versao !== versao) { versao = data.versao; carregar(); }
+}
+
+async function registrar() {
+  const { data, error } = await sb.rpc("tv_nova_tela");
+  if (error || !data) {
+    $("ident").style.display = "flex"; $("ident").classList.add("fixo");
+    $("identOnde").textContent = "Sem conexão"; $("identCod").textContent = "…"; $("identDica").textContent = "Tentando de novo…";
+    setTimeout(registrar, 10000); return;
+  }
+  location.replace(location.pathname + "?t=" + data);
+}
+
 async function verificar() {
+  if (TELA_COD) return verificarTela();
   const { data, error } = await sb.rpc("tv_versao", { p_bloco: BLOCO || null });
   if (error) { conexao(false); return; }
   conexao(true);
@@ -357,7 +412,7 @@ sb.channel("tv")
   .on("postgres_changes", { event: "*", schema: "public", table: "tv_blocos" }, () => setTimeout(verificar, 500))
   .subscribe();
 
-setInterval(verificar, 10000);     // confere se mudou algo (consulta bem leve)
+setInterval(verificar, TELA_COD ? 5000 : 10000);     // confere se mudou algo (consulta bem leve)
 setInterval(tique, 250);
 setInterval(recarregarWeb, 30000);
 setInterval(() => {                // recarrega a página a cada 12 h, só se a internet estiver ok
@@ -365,13 +420,14 @@ setInterval(() => {                // recarrega a página a cada 12 h, só se a 
 }, 12 * 60 * 60 * 1000);
 
 document.addEventListener("click", () => {
-  if (!document.fullscreenElement && SO_TELA) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!document.fullscreenElement && (SO_TELA || TELA_COD)) document.documentElement.requestFullscreen?.().catch(() => {});
 });
 async function manterLigada() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
 manterLigada();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
 
-verificar();
+// sem nada no link → esta TV se cadastra e ganha um código
+if (!TELA_COD && !BLOCO && !SO_TELA) registrar(); else verificar();
 </script>
 </body>
 </html>
