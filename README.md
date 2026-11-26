@@ -1,4 +1,4 @@
-# Informativos da TV — ADM Porto Franco
+# Painel PFO — TVs
 
 - `index.html` → tela das TVs (1 janela cobrindo todas as TVs; ou `?tela=N` para 1 janela por TV)
 - `admin.html` → controle: configuração das TVs + cadastro (imagem, vídeo, texto, montar tela, Power BI/link)
