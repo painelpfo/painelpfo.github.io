@@ -5,189 +5,215 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informativos – TV</title>
 <style>
-  /* --vh / --vw = 1% da tela (ou da parede inteira, quando são várias TVs juntas) */
-  :root { --accent:#22c55e; --vh:1vh; --vw:1vw; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; background:#000; color:#fff; overflow:hidden; cursor:none;
+  html,body { width:100%; height:100%; background:#000; color:#fff; overflow:hidden; cursor:none;
     font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; }
 
-  #app { position:fixed; left:0; top:0; width:100vw; height:100vh; display:grid;
-    grid-template-rows:calc(var(--vh)*8) 1fr calc(var(--vh)*0.7); transform-origin:0 0; }
+  /* A janela inteira = todas as TVs. Cada .zona = uma TV. */
+  #parede { position:fixed; left:0; top:0; width:100vw; height:100vh; display:grid; }
+  .zona { position:relative; overflow:hidden; background:#000; }
+  .camadas { position:absolute; inset:0; }
+  .item { position:absolute; inset:0; opacity:0; visibility:hidden; transition:opacity .9s ease, visibility 0s linear .9s; }
+  .item.on { opacity:1; visibility:visible; transition:opacity .9s ease; }
 
-  header { display:flex; align-items:center; justify-content:space-between; padding:0 calc(var(--vw)*2.5);
-    background:linear-gradient(180deg,#0f1513,#0a0e0d); border-bottom:1px solid #1d2723; z-index:3; }
-  .marca { display:flex; align-items:center; gap:calc(var(--vh)*1.2); }
-  .marca .ponto { width:calc(var(--vh)*1.5); height:calc(var(--vh)*1.5); border-radius:50%; background:var(--accent);
-    box-shadow:0 0 calc(var(--vh)*1.5) var(--accent); animation:pulsa 2s infinite; }
-  .marca b { font-size:calc(var(--vh)*2.8); letter-spacing:.12em; text-transform:uppercase; }
-  .marca span { font-size:calc(var(--vh)*2.2); opacity:.55; margin-left:calc(var(--vh)*.6); }
-  .relogio { text-align:right; line-height:1.05; }
-  .relogio .h { font-size:calc(var(--vh)*3.8); font-weight:700; font-variant-numeric:tabular-nums; }
-  .relogio .d { font-size:calc(var(--vh)*1.7); opacity:.6; }
-  @keyframes pulsa { 50% { opacity:.35; } }
+  .item .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center; filter:blur(45px) brightness(.4); }
+  .item img.principal, .item video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .item iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  .item .tv-caixa { position:absolute; overflow:hidden; }
 
-  #palco { position:relative; overflow:hidden; background:#000; }
-  .slide { position:absolute; inset:0; opacity:0; transition:opacity 1s ease; }
-  .slide.on { opacity:1; }
-  .slide .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center;
-    filter:blur(45px) brightness(.4); }
-  .slide img.principal { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-  .slide.montado .tv-caixa { position:absolute; overflow:hidden; }
+  .item.texto { display:flex; flex-direction:column; justify-content:center; padding:6% 8%; }
+  .item.texto .tag { align-self:flex-start; padding:.4em 1em; border-radius:99px; background:rgba(0,0,0,.25);
+    font-size:calc(var(--h) * .02); letter-spacing:.15em; text-transform:uppercase; margin-bottom:calc(var(--h) * .03); }
+  .item.texto h1 { font-size:calc(var(--h) * .085); line-height:1.05; font-weight:800; margin-bottom:calc(var(--h) * .035); }
+  .item.texto p { font-size:calc(var(--h) * .044); line-height:1.35; white-space:pre-wrap; opacity:.95; }
 
-  .slide.texto { display:flex; flex-direction:column; justify-content:center; padding:calc(var(--vh)*6) calc(var(--vw)*8); }
-  .slide.texto::after { content:""; position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at 85% 15%,rgba(255,255,255,.14),transparent 60%); }
-  .slide.texto .tag { display:inline-block; align-self:flex-start; padding:calc(var(--vh)*.8) calc(var(--vh)*1.8); border-radius:99px;
-    background:rgba(0,0,0,.25); font-size:calc(var(--vh)*2); letter-spacing:.15em; text-transform:uppercase; margin-bottom:calc(var(--vh)*3); }
-  .slide.texto h1 { font-size:calc(var(--vh)*8.5); line-height:1.05; font-weight:800; margin-bottom:calc(var(--vh)*3.5); max-width:calc(var(--vw)*85); }
-  .slide.texto p { font-size:calc(var(--vh)*4.4); line-height:1.35; white-space:pre-wrap; max-width:calc(var(--vw)*80); opacity:.95; }
+  .vazio { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2%;
+    background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); text-align:center; }
+  .vazio .grande { font-size:calc(var(--h) * .18); font-weight:200; font-variant-numeric:tabular-nums; }
+  .vazio .sub { font-size:calc(var(--h) * .03); opacity:.6; }
 
-  #indicador { position:absolute; right:calc(var(--vw)*2); bottom:calc(var(--vh)*2.2); display:flex; gap:calc(var(--vh)*.9); z-index:4; }
-  #indicador i { width:calc(var(--vh)*1.2); height:calc(var(--vh)*1.2); border-radius:50%; background:rgba(255,255,255,.3); transition:.3s; }
-  #indicador i.on { background:#fff; width:calc(var(--vh)*3.2); border-radius:99px; }
+  .relogio-mini { position:absolute; right:1.2%; top:1.5%; z-index:5; padding:.25em .6em; border-radius:.4em;
+    background:rgba(0,0,0,.45); font-size:calc(var(--h) * .03); font-weight:700; font-variant-numeric:tabular-nums; display:none; }
+  .barra { position:absolute; left:0; right:0; bottom:0; height:max(3px, calc(var(--h) * .005)); z-index:5; background:rgba(0,0,0,.3); }
+  .barra i { display:block; height:100%; width:0; background:#22c55e; transition:width .25s linear; }
+  .num { position:absolute; left:2%; top:3%; z-index:9; font-size:calc(var(--h) * .07); font-weight:800; background:rgba(0,0,0,.7);
+    padding:.15em .4em; border-radius:.15em; }
 
-  #vazio { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
-    gap:calc(var(--vh)*2); background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); text-align:center; }
-  #vazio .grande { font-size:calc(var(--vh)*18); font-weight:200; font-variant-numeric:tabular-nums; }
-  #vazio .sub { font-size:calc(var(--vh)*3); opacity:.6; }
+  /* camada da parede (uma imagem nas TVs todas) */
+  #paredeTodo { position:absolute; left:0; top:0; z-index:20; opacity:0; visibility:hidden; transition:opacity .9s, visibility 0s linear .9s; background:#000; }
+  #paredeTodo.on { opacity:1; visibility:visible; transition:opacity .9s; }
 
-  #offline { position:absolute; left:calc(var(--vw)*2); bottom:calc(var(--vh)*2.2); z-index:4; display:none;
-    padding:calc(var(--vh)*.7) calc(var(--vh)*1.6); border-radius:99px; background:rgba(220,38,38,.85); font-size:calc(var(--vh)*1.8); }
-
-  #barra { background:#111; }
-  #progresso { height:100%; width:0; background:var(--accent); }
-
-  /* número da TV (aparece só nos primeiros segundos, para ajudar a instalar) */
-  #numTela { position:fixed; left:2vw; top:12vh; z-index:9; font-size:6vh; font-weight:800; background:rgba(0,0,0,.7);
-    padding:1vh 2vh; border-radius:1vh; display:none; }
+  #offline { position:fixed; left:1%; bottom:2%; z-index:50; display:none; padding:.4em .9em; border-radius:99px;
+    background:rgba(220,38,38,.85); font-size:14px; }
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="marca"><div class="ponto"></div><b id="tituloTopo">Informativos</b><span id="localTopo"></span></div>
-    <div class="relogio"><div class="h" id="hora">--:--</div><div class="d" id="data"></div></div>
-  </header>
-
-  <main id="palco">
-    <div id="vazio"><div class="grande" id="horaGrande">--:--</div><div class="sub" id="dataGrande"></div></div>
-    <div id="indicador"></div>
-    <div id="offline">Sem conexão — mostrando os últimos informativos</div>
-  </main>
-
-  <div id="barra"><div id="progresso"></div></div>
-</div>
-<div id="numTela"></div>
+<div id="parede"></div>
+<div id="offline">Sem conexão — mostrando o último conteúdo</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="render.js"></script>
 <script>
+/*  COMO USAR NO PC DAS TVs
+    - 1 janela cobrindo as TVs todas  → link normal (o site divide em zonas conforme a configuração)
+    - 1 janela por TV                 → ?tela=1 , ?tela=2 ...  (cada janela mostra só a sua TV)   */
 const cfg = window.TV_CONFIG;
 const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
 const $ = id => document.getElementById(id);
-
-$("tituloTopo").textContent = cfg.titulo;
-$("localTopo").textContent = "· " + cfg.local;
-
-/* ---------- Várias TVs (opções no link) ----------
-   ?tela=2&grade=2x2  → parede: as TVs formam UMA tela grande (cada uma mostra um pedaço)
-   ?tela=2&modo=fila  → cada TV mostra um informativo diferente, todas trocando juntas
-   sem nada           → todas mostram o mesmo informativo, sincronizadas pelo relógio   */
 const P = new URLSearchParams(location.search);
-const TELA = Math.max(1, parseInt(P.get("tela")) || 1);
-const G = (P.get("grade") || "").match(/^(\d+)x(\d+)$/i);
-const COLS = G ? +G[1] : 1, ROWS = G ? +G[2] : 1;
-const FILA = (P.get("modo") || "").toLowerCase() === "fila";
+const SO_TELA = parseInt(P.get("tela")) || 0;      // 0 = todas nesta janela
 
-if (COLS * ROWS > 1) {
-  const i = (TELA - 1) % (COLS * ROWS), c = i % COLS, r = Math.floor(i / COLS);
-  document.documentElement.style.setProperty("--vh", ROWS + "vh");
-  document.documentElement.style.setProperty("--vw", COLS + "vw");
-  Object.assign($("app").style, { width: COLS * 100 + "vw", height: ROWS * 100 + "vh", transform: `translate(${-c * 100}vw, ${-r * 100}vh)` });
-}
-if (P.get("tela")) {
-  $("numTela").textContent = "TV " + TELA + (G ? ` de ${COLS * ROWS}` : "");
-  $("numTela").style.display = "block";
-  setTimeout(() => $("numTela").style.display = "none", 15000);
-}
-
-let lista = [], idx = -1, timer = null, ativo = null, assinatura = "", versao = "";
+let config = { grade: "4x1", parede_min: 10, relogio: true };
+let lista = [], versao = "", assinatura = "";
+let COLS = 4, ROWS = 1, zonas = [], camadaParede = null;
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
-const chave = it => JSON.stringify([it.id, it.titulo, it.tipo, it.imagem_path, it.texto, it.cor, it.duracao_seg, it.layout]);
-const duracao = it => Math.max(3, it.duracao_seg || 12) * 1000;
+const chave = it => JSON.stringify([it.id, it.tipo, it.titulo, it.imagem_path, it.texto, it.cor, it.layout, it.url]);
+const dur = it => Math.max(3, it.duracao_seg || 12) * 1000;
+const hora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: cfg.fuso });
+const dataExt = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", timeZone: cfg.fuso }).replace(/^./, c => c.toUpperCase());
 
-/* ---------- Relógio ---------- */
-function relogio() {
-  const agora = new Date();
-  const h = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: cfg.fuso });
-  const d = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", timeZone: cfg.fuso }).replace(/^./, c => c.toUpperCase());
-  $("hora").textContent = h; $("horaGrande").textContent = h;
-  $("data").textContent = d; $("dataGrande").textContent = d;
-}
-relogio(); setInterval(relogio, 1000);
+/* ---------- Monta as zonas (uma por TV) ---------- */
+function montarParede() {
+  const g = (P.get("grade") || config.grade || "4x1").match(/^(\d+)x(\d+)$/) || [0, 4, 1];
+  COLS = +g[1]; ROWS = +g[2];
+  const el = $("parede");
+  el.innerHTML = "";
+  zonas = [];
+  const total = COLS * ROWS;
+  const lista_n = SO_TELA ? [Math.min(SO_TELA, total)] : Array.from({ length: total }, (_, i) => i + 1);
+  el.style.gridTemplateColumns = SO_TELA ? "1fr" : `repeat(${COLS}, 1fr)`;
+  el.style.gridTemplateRows = SO_TELA ? "1fr" : `repeat(${ROWS}, 1fr)`;
 
-/* ---------- Dados ---------- */
-function imagensDe(it) {
-  if (it.tipo === "imagem" && it.imagem_path) return [urlImg(it.imagem_path)];
-  if (it.tipo === "montado") return TVRender.imagens(it.layout).map(urlImg);
-  return [];
-}
+  lista_n.forEach(n => {
+    const z = document.createElement("div");
+    z.className = "zona";
+    z.innerHTML = `<div class="camadas"></div><div class="relogio-mini"></div><div class="barra"><i></i></div>`;
+    el.appendChild(z);
+    zonas.push(new Zona(z, n));
+    if (P.get("numeros") !== "0") {
+      const num = document.createElement("div"); num.className = "num"; num.textContent = "TV " + n;
+      z.appendChild(num); setTimeout(() => num.remove(), 15000);
+    }
+  });
 
-// espera as imagens baixarem antes de trocar (internet lenta) — no máx. 60 s
-function preCarregar(srcs) {
-  const todas = Promise.all(srcs.map(s => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = s; })));
-  return Promise.race([todas, new Promise(ok => setTimeout(ok, 60000))]);
-}
-
-function conexao(ok) { $("offline").style.display = ok ? "none" : "block"; }
-
-async function carregar() {
-  const { data, error } = await sb.from("tv_informativos")
-    .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em,layout")
-    .order("ordem", { ascending: true })
-    .order("criado_em", { ascending: false })
-    .order("id", { ascending: true });
-  if (error) { conexao(false); return; }
-  conexao(true);
-
-  const nova = JSON.stringify(data);
-  if (nova === assinatura) return;
-  await preCarregar(data.flatMap(imagensDe));
-  assinatura = nova;
-  lista = data;
-  agendar();
+  const pt = document.createElement("div");
+  pt.id = "paredeTodo";
+  pt.innerHTML = `<div class="camadas"></div>`;
+  el.appendChild(pt);
+  camadaParede = new Zona(pt, 0);
+  medir();
 }
 
-// pergunta "mudou algo?" — resposta minúscula, ideal para internet fraca
-async function verificar() {
-  const { data, error } = await sb.rpc("tv_versao");
-  if (error) { conexao(false); return; }
-  conexao(true);
-  if (data !== versao) { versao = data; carregar(); }
+// tamanhos: --h = altura da TV em px (para as letras), parede inteira posicionada
+function medir() {
+  const W = innerWidth, H = innerHeight;
+  const tvW = SO_TELA ? W : W / COLS, tvH = SO_TELA ? H : H / ROWS;
+  zonas.forEach(z => z.el.style.setProperty("--h", tvH + "px"));
+  const pt = $("paredeTodo");
+  if (pt) {
+    const i = SO_TELA ? (SO_TELA - 1) % (COLS * ROWS) : 0;
+    const c = i % COLS, r = Math.floor(i / COLS);
+    Object.assign(pt.style, {
+      width: tvW * COLS + "px", height: tvH * ROWS + "px",
+      transform: SO_TELA ? `translate(${-c * tvW}px, ${-r * tvH}px)` : "none"
+    });
+    pt.style.setProperty("--h", tvH * ROWS + "px");
+  }
+  document.querySelectorAll(".item").forEach(encaixar);
+}
+addEventListener("resize", medir);
+
+/* ---------- Zona: guarda os conteúdos carregados (Power BI não recarrega a cada troca) ---------- */
+class Zona {
+  constructor(el, n) { this.el = el; this.n = n; this.cache = new Map(); this.atual = null; this.vazioEl = null; }
+
+  mostrar(it) {
+    this.semVazio();
+    const k = chave(it);
+    if (this.atual === k) return;
+    let no = this.cache.get(k);
+    if (!no) { no = criarItem(it); this.el.querySelector(".camadas").appendChild(no); this.cache.set(k, no); encaixar(no); }
+    this.cache.forEach((x, kk) => {
+      const liga = kk === k;
+      x.classList.toggle("on", liga);
+      const v = x.querySelector("video");
+      if (v) { if (liga) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }
+    });
+    this.atual = k;
+    this.ehWeb = it.tipo === "web";
+  }
+
+  esvaziar() {
+    this.cache.forEach(x => x.classList.remove("on"));
+    this.atual = null; this.ehWeb = false;
+    if (!this.vazioEl) {
+      this.vazioEl = document.createElement("div");
+      this.vazioEl.className = "vazio";
+      this.vazioEl.innerHTML = `<div class="grande"></div><div class="sub"></div>`;
+      this.el.querySelector(".camadas").appendChild(this.vazioEl);
+    }
+    this.vazioEl.querySelector(".grande").textContent = hora();
+    this.vazioEl.querySelector(".sub").textContent = dataExt();
+  }
+  semVazio() { if (this.vazioEl) { this.vazioEl.remove(); this.vazioEl = null; } }
+
+  // tira da memória o que não está mais na lista
+  limpar(validas) {
+    this.cache.forEach((no, k) => { if (!validas.has(k) && k !== this.atual) { no.remove(); this.cache.delete(k); } });
+  }
+
+  progresso(f) { const b = this.el.querySelector(".barra i"); if (b) b.style.width = (f * 100).toFixed(2) + "%"; }
 }
 
-/* ---------- Slides ---------- */
-function criarSlide(it) {
+/* ---------- Conteúdos ---------- */
+function urlWeb(u) {
+  try {
+    const x = new URL(u);
+    if (/powerbi\.com$/i.test(x.hostname)) {        // Power BI: esconde painéis laterais
+      if (!x.searchParams.has("filterPaneEnabled")) x.searchParams.set("filterPaneEnabled", "false");
+      if (!x.searchParams.has("navContentPaneEnabled")) x.searchParams.set("navContentPaneEnabled", "false");
+      if (/reportEmbed/i.test(x.pathname) && !x.searchParams.has("autoAuth")) x.searchParams.set("autoAuth", "true");
+    }
+    return x.toString();
+  } catch (e) { return u; }
+}
+
+function novoIframe(it) {
+  const f = document.createElement("iframe");
+  f.src = urlWeb(it.url);
+  f.setAttribute("allow", "fullscreen; autoplay");
+  f.setAttribute("allowfullscreen", "");
+  f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+  return f;
+}
+
+function criarItem(it) {
   const el = document.createElement("div");
-  el.className = "slide";
-  el.dataset.key = chave(it);
+  el.className = "item";
 
-  if (it.tipo === "montado") {
-    el.classList.add("montado");
+  if (it.tipo === "web" && it.url) {
+    el.appendChild(novoIframe(it));
+    el.dataset.web = "1";
+    el.dataset.carregado = Date.now();
+    el.dataset.recarregar = (it.recarregar_min || 0) * 60000;
+    el._item = it;
+  } else if (it.tipo === "montado") {
     el.style.background = (it.layout && it.layout.bg) || "#0b5d3b";
     const caixa = document.createElement("div");
     caixa.className = "tv-caixa";
+    caixa.dataset.aspecto = (it.layout && it.layout.aspecto) || 16 / 9;
     TVRender.montar(caixa, it.layout, urlImg);
     el.appendChild(caixa);
+  } else if (it.tipo === "video" && it.imagem_path) {
+    const v = document.createElement("video");
+    v.src = urlImg(it.imagem_path); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    el.appendChild(v);
   } else if (it.tipo === "imagem" && it.imagem_path) {
     const src = urlImg(it.imagem_path);
-    const fundo = document.createElement("div");
-    fundo.className = "fundo";
-    fundo.style.backgroundImage = `url("${src}")`;
-    const img = document.createElement("img");
-    img.className = "principal"; img.src = src; img.alt = it.titulo;
+    const fundo = document.createElement("div"); fundo.className = "fundo"; fundo.style.backgroundImage = `url("${src}")`;
+    const img = document.createElement("img"); img.className = "principal"; img.src = src; img.alt = "";
     el.append(fundo, img);
   } else {
     el.classList.add("texto");
@@ -200,83 +226,136 @@ function criarSlide(it) {
   return el;
 }
 
-function exibir(it) {
-  if (ativo && ativo.dataset.key === chave(it)) return;   // já está na tela
-  const el = criarSlide(it);
-  $("palco").insertBefore(el, $("indicador"));
-  encaixar(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
-  const antigo = ativo; ativo = el;
-  if (antigo) { antigo.classList.remove("on"); setTimeout(() => antigo.remove(), 1100); }
-}
-
-// Todas as TVs calculam o slide pelo relógio → ficam sincronizadas sem conversar entre si
-function agendar() {
-  clearTimeout(timer); timer = null;
-  if (!lista.length) { pararTudo(); return; }
-  $("vazio").style.display = "none";
-
-  const durs = lista.map(duracao);
-  const ciclo = durs.reduce((a, b) => a + b, 0);
-  let t = Date.now() % ciclo, i = 0;
-  while (t >= durs[i]) { t -= durs[i]; i++; }
-
-  idx = FILA ? (i + TELA - 1) % lista.length : i;
-  exibir(lista[idx]);
-  animarProgresso(durs[i], t);
-  desenharIndicador();
-  timer = setTimeout(agendar, durs[i] - t + 20);
-}
-
-// mantém a tela montada em 16:9, centralizada no espaço disponível
-function encaixar(slide) {
-  const caixa = slide.querySelector(".tv-caixa");
-  if (!caixa) return;
-  const W = $("palco").clientWidth, H = $("palco").clientHeight;
-  let w = W, h = W * 9 / 16;
-  if (h > H) { h = H; w = H * 16 / 9; }
+// "montar tela": mantém a proporção certa, centralizado
+function encaixar(item) {
+  const caixa = item.querySelector(".tv-caixa");
+  if (!caixa || !item.parentElement) return;
+  const W = item.clientWidth, H = item.clientHeight, a = +caixa.dataset.aspecto || 16 / 9;
+  if (!W || !H) return;
+  let w = W, h = W / a;
+  if (h > H) { h = H; w = H * a; }
   Object.assign(caixa.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + "px", top: (H - h) / 2 + "px" });
   TVRender.fonte(caixa);
 }
-window.addEventListener("resize", () => document.querySelectorAll(".slide").forEach(encaixar));
 
-function pararTudo() {
-  clearTimeout(timer); timer = null; idx = -1;
-  if (ativo) { const a = ativo; a.classList.remove("on"); setTimeout(() => a.remove(), 1100); ativo = null; }
-  $("vazio").style.display = "flex";
-  $("indicador").innerHTML = "";
-  const p = $("progresso"); p.style.transition = "none"; p.style.width = "0";
+// Power BI / páginas: recarrega de tempos em tempos sem piscar (carrega a nova por trás e troca)
+function recarregarWeb() {
+  const agora = Date.now();
+  document.querySelectorAll('.item[data-web="1"]').forEach(el => {
+    const cada = +el.dataset.recarregar;
+    if (!cada || agora - +el.dataset.carregado < cada || el._trocando) return;
+    el._trocando = true;
+    const velho = el.querySelector("iframe");
+    const novo = novoIframe(el._item);
+    novo.style.visibility = "hidden";
+    const troca = () => { if (!el._trocando) return; novo.style.visibility = ""; velho.remove(); el._trocando = false; el.dataset.carregado = Date.now(); };
+    novo.onload = () => setTimeout(troca, 8000);   // dá tempo do Power BI desenhar
+    setTimeout(troca, 60000);
+    el.appendChild(novo);
+  });
 }
 
-function animarProgresso(total, passado) {
-  const p = $("progresso");
-  p.style.transition = "none"; p.style.width = (passado / total * 100) + "%";
-  void p.offsetWidth;
-  p.style.transition = `width ${total - passado}ms linear`; p.style.width = "100%";
+/* ---------- Programação (todas as TVs seguem o relógio → ficam sincronizadas) ---------- */
+function escolher(itens, t) {
+  const ds = itens.map(dur), ciclo = ds.reduce((a, b) => a + b, 0);
+  let x = t % ciclo, i = 0;
+  while (x >= ds[i]) { x -= ds[i]; i++; }
+  return { it: itens[i], f: x / ds[i] };
 }
 
-function desenharIndicador() {
-  const box = $("indicador");
-  box.innerHTML = "";
-  if (lista.length < 2) return;
-  lista.forEach((_, i) => { const b = document.createElement("i"); if (i === idx) b.className = "on"; box.appendChild(b); });
+function tique() {
+  if (!camadaParede) return;
+  const agora = Date.now();
+  const naParede = lista.filter(it => it.parede);
+  let emParede = false, tParede = 0;
+
+  if (naParede.length) {
+    const intervalo = (config.parede_min || 0) * 60000;
+    const ciclo = intervalo + naParede.reduce((a, it) => a + dur(it), 0);
+    const t = agora % ciclo;
+    if (t >= intervalo) { emParede = true; tParede = t - intervalo; }
+  }
+
+  if (emParede) {
+    const { it, f } = escolher(naParede, tParede);
+    camadaParede.mostrar(it);
+    $("paredeTodo").classList.add("on");
+    zonas.forEach(z => z.progresso(f));
+  } else {
+    $("paredeTodo").classList.remove("on");
+  }
+
+  zonas.forEach(z => {
+    const meus = lista.filter(it => !it.parede && (it.telas || []).includes(z.n));
+    const rel = z.el.querySelector(".relogio-mini");
+    if (!meus.length) { z.esvaziar(); rel.style.display = "none"; if (!emParede) z.progresso(0); return; }
+    const { it, f } = escolher(meus, agora);
+    z.mostrar(it);
+    rel.style.display = config.relogio && it.tipo !== "web" ? "block" : "none";
+    rel.textContent = hora();
+    if (!emParede) z.progresso(meus.length > 1 ? f : 0);
+  });
 }
 
-/* ---------- Atualização automática ---------- */
-sb.channel("tv-informativos")
+/* ---------- Dados ---------- */
+function imagensDe(it) {
+  if ((it.tipo === "imagem") && it.imagem_path) return [urlImg(it.imagem_path)];
+  if (it.tipo === "montado") return TVRender.imagens(it.layout).map(urlImg);
+  return [];
+}
+function preCarregar(srcs) {
+  const todas = Promise.all(srcs.map(s => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = s; })));
+  return Promise.race([todas, new Promise(ok => setTimeout(ok, 60000))]);
+}
+function conexao(ok) { $("offline").style.display = ok ? "none" : "block"; }
+
+async function carregar() {
+  const [r1, r2] = await Promise.all([
+    sb.from("tv_config").select("grade,parede_min,relogio").eq("id", 1).maybeSingle(),
+    sb.from("tv_informativos")
+      .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em,layout,url,telas,parede,recarregar_min")
+      .order("ordem", { ascending: true }).order("criado_em", { ascending: false }).order("id", { ascending: true })
+  ]);
+  if (r1.error || r2.error) { conexao(false); return; }
+  conexao(true);
+
+  const nova = JSON.stringify([r1.data, r2.data]);
+  if (nova === assinatura) return;
+  await preCarregar(r2.data.flatMap(imagensDe));
+
+  const gradeMudou = !zonas.length || (r1.data && r1.data.grade !== config.grade);
+  assinatura = nova;
+  if (r1.data) config = r1.data;
+  lista = r2.data;
+  if (gradeMudou) montarParede();
+
+  const validas = new Set(lista.map(chave));
+  zonas.forEach(z => z.limpar(validas));
+  camadaParede.limpar(validas);
+  tique();
+}
+
+async function verificar() {
+  const { data, error } = await sb.rpc("tv_versao");
+  if (error) { conexao(false); return; }
+  conexao(true);
+  if (data !== versao) { versao = data; carregar(); }
+}
+
+sb.channel("tv")
   .on("postgres_changes", { event: "*", schema: "public", table: "tv_informativos" }, () => setTimeout(verificar, 500))
+  .on("postgres_changes", { event: "*", schema: "public", table: "tv_config" }, () => setTimeout(verificar, 500))
   .subscribe();
 
-setInterval(verificar, 10 * 1000);   // confere a cada 10 s (consulta bem leve)
-
-// a cada 6 h recarrega a página — mas só se a internet estiver funcionando (senão a TV ficaria em branco)
-setInterval(() => {
+setInterval(verificar, 10000);     // confere se mudou algo (consulta bem leve)
+setInterval(tique, 250);
+setInterval(recarregarWeb, 30000);
+setInterval(() => {                // recarrega a página a cada 12 h, só se a internet estiver ok
   fetch(location.href, { cache: "no-store" }).then(r => { if (r.ok) location.reload(); }).catch(() => {});
-}, 6 * 60 * 60 * 1000);
+}, 12 * 60 * 60 * 1000);
 
-/* ---------- TV: tela cheia e tela sempre ligada ---------- */
 document.addEventListener("click", () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!document.fullscreenElement && SO_TELA) document.documentElement.requestFullscreen?.().catch(() => {});
 });
 async function manterLigada() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
 manterLigada();

@@ -11,18 +11,17 @@
   button,input,select,textarea { font:inherit; }
   .esconde { display:none !important; }
 
-  /* Login */
   #telaLogin { min-height:100vh; display:grid; place-items:center; padding:20px; }
-  .cartao { background:#fff; border:1px solid var(--borda); border-radius:14px; padding:28px; width:100%; max-width:380px;
-    box-shadow:0 8px 30px rgba(0,0,0,.05); }
+  .cartao { background:#fff; border:1px solid var(--borda); border-radius:14px; padding:28px; width:100%; max-width:380px; box-shadow:0 8px 30px rgba(0,0,0,.05); }
   .cartao h1 { font-size:20px; margin-bottom:4px; }
   .cartao p.sub { color:var(--cinza); margin-bottom:20px; }
 
   label { display:block; font-weight:600; font-size:12.5px; margin:12px 0 5px; color:#33413a; }
-  input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea {
+  input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=url],select,textarea {
     width:100%; padding:9px 11px; border:1px solid #cfd8d3; border-radius:8px; background:#fff; color:var(--texto); }
   input:focus,select:focus,textarea:focus { outline:2px solid var(--verde2); outline-offset:-1px; border-color:transparent; }
   textarea { min-height:90px; resize:vertical; }
+  .ajuda { font-size:12px; color:var(--cinza); margin-top:5px; line-height:1.5; }
 
   .btn { border:0; border-radius:8px; padding:9px 16px; cursor:pointer; font-weight:600; background:#e9eeeb; color:var(--texto); }
   .btn:hover { filter:brightness(.96); }
@@ -33,48 +32,71 @@
   .msg { margin-top:12px; font-size:13px; min-height:18px; }
   .msg.erro { color:#b91c1c; } .msg.ok { color:var(--verde); }
 
-  /* Topo */
   .topo { background:#0f1513; color:#fff; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .topo b { font-size:16px; letter-spacing:.04em; }
   .topo .dir { display:flex; align-items:center; gap:10px; font-size:13px; }
   .topo a { color:#86efac; text-decoration:none; font-weight:600; }
   .topo .btn { background:#26302c; color:#fff; }
 
-  .grade { display:grid; grid-template-columns:420px 1fr; gap:20px; padding:20px 24px; max-width:1400px; margin:0 auto; }
+  .conteudo { max-width:1400px; margin:0 auto; padding:20px 24px; display:flex; flex-direction:column; gap:20px; }
+  .grade { display:grid; grid-template-columns:440px 1fr; gap:20px; }
   @media (max-width:950px) { .grade { grid-template-columns:1fr; } }
+  .grade.largo > .painel { grid-column:1/-1; }
   .painel { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:18px; }
-  .painel h2 { font-size:16px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .painel h2 { font-size:16px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
 
-  .tipos { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:6px; }
-  .tipos label { margin:0; border:1px solid #cfd8d3; border-radius:8px; padding:10px; text-align:center; cursor:pointer; font-weight:600; }
+  /* painel das TVs */
+  .cfg { display:grid; grid-template-columns:1.1fr 1fr; gap:24px; }
+  @media (max-width:950px) { .cfg { grid-template-columns:1fr; } }
+  .seg { display:flex; gap:4px; flex-wrap:wrap; }
+  .seg button { flex:1; border:1px solid #cfd8d3; background:#fff; border-radius:6px; padding:7px 6px; cursor:pointer; font-size:12.5px; white-space:nowrap; }
+  .seg button.sel { background:var(--texto); color:#fff; border-color:var(--texto); }
+  .linha-inline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .linha-inline input[type=number] { width:80px; }
+  .mapa { display:grid; gap:6px; margin-top:8px; }
+  .mapa .tv { background:#0f1513; color:#fff; border-radius:6px; padding:8px; min-height:78px; font-size:12px; aspect-ratio:16/9; overflow:hidden; }
+  .mapa .tv b { display:block; color:#86efac; margin-bottom:3px; }
+  .mapa .tv div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.9; }
+  .mapa .tv .nada { opacity:.45; font-style:italic; }
+  .mapa-parede { margin-top:6px; background:#1e3a8a; color:#fff; border-radius:6px; padding:8px; font-size:12px; }
+  details.instalar { margin-top:14px; border-top:1px solid var(--borda); padding-top:12px; }
+  details.instalar summary { cursor:pointer; font-weight:700; }
+  .cmd { font-family:Consolas,monospace; font-size:12px; background:#0f1513; color:#d1fae5; padding:10px; border-radius:8px; white-space:pre-wrap; word-break:break-all; margin-top:6px; }
+
+  /* formulário */
+  .tipos { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:6px; }
+  .tipos label { margin:0; border:1px solid #cfd8d3; border-radius:8px; padding:9px 4px; text-align:center; cursor:pointer; font-weight:600; font-size:12px; }
   .tipos input { display:none; }
-  .tipos input:checked + span { color:var(--verde); }
-  .tipos label:has(input:checked) { border-color:var(--verde); background:#f0fdf4; }
+  .tipos label:has(input:checked) { border-color:var(--verde); background:#f0fdf4; color:var(--verde); }
+  .grade.largo .tipos { grid-template-columns:repeat(5,minmax(0,180px)); }
+
+  .onde { display:flex; gap:6px; flex-wrap:wrap; }
+  .onde button { border:1px solid #cfd8d3; background:#fff; border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:600; }
+  .onde button.sel { background:#f0fdf4; border-color:var(--verde); color:var(--verde); }
+  .onde button.parede.sel { background:#eff6ff; border-color:#1d4ed8; color:#1d4ed8; }
 
   .linha2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .atalhos { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   .atalhos button { font-size:12px; padding:4px 9px; border-radius:99px; border:1px solid #cfd8d3; background:#fff; cursor:pointer; }
-  .cores { display:flex; gap:6px; margin-top:4px; }
+  .cores { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
   .cores button { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #cfd8d3; cursor:pointer; }
   .cores button.sel { box-shadow:0 0 0 2px var(--texto); }
 
   .arquivo { border:2px dashed #cfd8d3; border-radius:10px; padding:16px; text-align:center; color:var(--cinza); cursor:pointer; }
   .arquivo:hover { border-color:var(--verde2); }
 
-  /* Prévia 16:9 */
-  .previa { margin-top:14px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; position:relative; color:#fff; }
+  .previa { margin-top:6px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; position:relative; color:#fff; }
   .previa .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center; filter:blur(18px) brightness(.4); }
-  .previa img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .previa img, .previa video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .previa iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
   .previa .txt { position:absolute; inset:0; padding:6% 8%; display:flex; flex-direction:column; justify-content:center; }
   .previa .txt h3 { font-size:22px; line-height:1.1; margin-bottom:8px; }
   .previa .txt p { font-size:12px; white-space:pre-wrap; opacity:.95; }
-  .previa .vazio { position:absolute; inset:0; display:grid; place-items:center; color:#777; font-size:13px; }
+  .previa .vazio { position:absolute; inset:0; display:grid; place-items:center; color:#777; font-size:13px; text-align:center; padding:10px; }
   .rotulo-previa { font-size:12px; color:var(--cinza); margin-top:14px; }
-
   .acoes { display:flex; gap:8px; margin-top:16px; }
 
-  /* Montar tela */
-  .grade.largo > .painel { grid-column:1/-1; }
+  /* montar tela */
   .modelos { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
   .modelo { width:130px; cursor:pointer; border:1px solid #cfd8d3; border-radius:8px; padding:5px; background:#fff; font-size:11.5px; font-weight:600; }
   .modelo:hover { border-color:var(--verde2); }
@@ -87,46 +109,44 @@
     box-shadow:0 0 0 1px #cfd8d3; background:#0b5d3b; }
   #editor .tv-el { cursor:move; outline:1px dashed rgba(255,255,255,.45); outline-offset:-1px; }
   #editor .tv-el.sel { outline:2px solid #22c55e; }
-  #editor .alca { position:absolute; right:0; bottom:0; width:14px; height:14px; background:#22c55e; border:2px solid #fff;
-    cursor:nwse-resize; display:none; font-size:0; }
+  #editor .alca { position:absolute; right:0; bottom:0; width:14px; height:14px; background:#22c55e; border:2px solid #fff; cursor:nwse-resize; display:none; font-size:0; }
   #editor .tv-el.sel .alca { display:block; }
+  #editor .divisa { position:absolute; top:0; bottom:0; width:0; border-left:2px dashed rgba(255,255,255,.55); pointer-events:none; z-index:50; }
+  #editor .divisa.h { left:0; right:0; top:auto; bottom:auto; height:0; width:auto; border-left:0; border-top:2px dashed rgba(255,255,255,.55); }
   .props { background:#f7f9f8; border:1px solid var(--borda); border-radius:10px; padding:14px; }
   .props h3 { font-size:14px; margin-bottom:2px; }
   .props .dica { color:var(--cinza); font-size:13px; line-height:1.6; }
   .props input[type=color] { width:100%; height:36px; padding:2px; border:1px solid #cfd8d3; border-radius:8px; background:#fff; }
   .props input[type=range] { width:100%; }
-  .seg { display:flex; gap:4px; }
-  .seg button { flex:1; border:1px solid #cfd8d3; background:#fff; border-radius:6px; padding:6px 4px; cursor:pointer; font-size:12.5px; }
-  .seg button.sel { background:var(--texto); color:#fff; border-color:var(--texto); }
   .props .acoes-el { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:14px; }
 
-  /* Lista */
-  .filtros { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; }
+  /* lista */
+  .filtros { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; align-items:center; }
   .filtros button { border:1px solid #cfd8d3; background:#fff; border-radius:99px; padding:5px 12px; cursor:pointer; font-size:12.5px; }
   .filtros button.sel { background:var(--texto); color:#fff; border-color:var(--texto); }
+  .filtros select { width:auto; padding:5px 10px; border-radius:99px; font-size:12.5px; }
   .item { display:grid; grid-template-columns:150px 1fr auto; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--borda); }
   .mini { aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; position:relative; color:#fff; }
-  .mini img { width:100%; height:100%; object-fit:contain; }
-  .mini .t { position:absolute; inset:0; padding:8px; font-size:11px; font-weight:700; display:flex; align-items:center; }
+  .mini img, .mini video { width:100%; height:100%; object-fit:contain; }
+  .mini .t { position:absolute; inset:0; padding:8px; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; }
   .item h4 { font-size:14.5px; margin-bottom:4px; }
-  .item .meta { color:var(--cinza); font-size:12.5px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .item .meta { color:var(--cinza); font-size:12.5px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .selo { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
-  .selo.noar { background:#dcfce7; color:#166534; }
-  .selo.agendado { background:#dbeafe; color:#1e40af; }
-  .selo.vencido { background:#f1f5f9; color:#64748b; }
-  .selo.pausado { background:#fef3c7; color:#92400e; }
+  .selo.noar { background:#dcfce7; color:#166534; } .selo.agendado { background:#dbeafe; color:#1e40af; }
+  .selo.vencido { background:#f1f5f9; color:#64748b; } .selo.pausado { background:#fef3c7; color:#92400e; }
+  .chip { font-size:11px; font-weight:700; padding:2px 7px; border-radius:5px; background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+  .chip.parede { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
   .item .botoes { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
   .vazio-lista { color:var(--cinza); padding:30px 0; text-align:center; }
-  @media (max-width:600px) { .item { grid-template-columns:100px 1fr; } .item .botoes { grid-column:1/-1; justify-content:flex-start; } }
+  @media (max-width:600px) { .item { grid-template-columns:100px 1fr; } .item .botoes { grid-column:1/-1; justify-content:flex-start; } .tipos { grid-template-columns:repeat(3,1fr); } }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <section id="telaLogin">
   <form class="cartao" id="formLogin">
     <h1>Informativos da TV</h1>
-    <p class="sub">Entre para cadastrar os informativos.</p>
+    <p class="sub">Entre para controlar as TVs.</p>
     <label for="email">E-mail</label>
     <input type="email" id="email" required autocomplete="username">
     <label for="senha">Senha</label>
@@ -136,103 +156,170 @@
   </form>
 </section>
 
-<!-- SISTEMA -->
 <section id="telaSistema" class="esconde">
   <div class="topo">
     <b>📺 Informativos da TV</b>
     <div class="dir">
       <span id="usuario"></span>
-      <a href="index.html" target="_blank">Abrir tela da TV ↗</a>
+      <a href="index.html" target="_blank">Abrir TVs ↗</a>
       <button class="btn peq" id="btnSair">Sair</button>
     </div>
   </div>
 
-  <div class="grade">
-    <!-- FORMULÁRIO -->
-    <form class="painel" id="form">
-      <h2><span id="tituloForm">Novo informativo</span>
-        <button type="button" class="btn peq esconde" id="btnCancelar">Cancelar edição</button></h2>
-
-      <label>Tipo</label>
-      <div class="tipos">
-        <label><input type="radio" name="tipo" value="imagem" checked><span>🖼️ Imagem / arte</span></label>
-        <label><input type="radio" name="tipo" value="texto"><span>📝 Só texto</span></label>
-        <label><input type="radio" name="tipo" value="montado"><span>🧩 Montar tela</span></label>
-      </div>
-
-      <label for="titulo">Título</label>
-      <input type="text" id="titulo" required maxlength="120" placeholder="Ex.: Campanha Novembro Azul">
-
-      <div id="blocoMontar" class="esconde">
-        <label>1. Escolha um modelo para começar</label>
-        <div class="modelos" id="modelos"></div>
-        <label>2. Monte a tela — arraste para mover, puxe o quadradinho verde para mudar o tamanho</label>
-        <div class="montador">
-          <div>
-            <div class="barra-ed">
-              <button type="button" class="btn peq" id="addImg">+ Imagem</button>
-              <button type="button" class="btn peq" id="addTxt">+ Texto</button>
-              <span style="margin-left:auto;font-size:12px;color:var(--cinza)">Fundo:</span>
-              <div class="cores" id="coresFundo"></div>
-              <input type="color" id="corFundoLivre" title="Outra cor">
-            </div>
-            <div id="editor"></div>
-          </div>
-          <div class="props" id="props"></div>
-        </div>
-        <input type="file" id="arqEl" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-      </div>
-
-      <div id="blocoImagem">
-        <label>Imagem (JPG, PNG, WEBP ou GIF)</label>
-        <div class="arquivo" id="caixaArquivo">Clique aqui para escolher a imagem<br><small>Ideal: horizontal 1920×1080</small></div>
-        <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-      </div>
-
-      <div id="blocoTexto" class="esconde">
-        <label for="texto">Mensagem</label>
-        <textarea id="texto" maxlength="600" placeholder="Escreva o aviso que vai aparecer na TV"></textarea>
-        <label>Cor de fundo</label>
-        <div class="cores" id="cores"></div>
-      </div>
-
-      <div class="linha2">
-        <div><label for="inicio">Começa em</label><input type="date" id="inicio" required></div>
-        <div><label for="fim">Sai da TV depois de</label><input type="date" id="fim" required></div>
-      </div>
-      <div class="atalhos">
-        <span style="font-size:12px;color:var(--cinza);align-self:center">Duração:</span>
-        <button type="button" data-dias="0">Só hoje</button>
-        <button type="button" data-dias="6">1 semana</button>
-        <button type="button" data-dias="14">15 dias</button>
-        <button type="button" data-dias="29">1 mês</button>
-      </div>
-
-      <div class="linha2">
-        <div><label for="duracao">Segundos na tela</label><input type="number" id="duracao" min="3" max="300" value="12"></div>
-        <div><label for="ordem">Ordem na fila</label><input type="number" id="ordem" value="0"></div>
-      </div>
-
-      <div class="rotulo-previa" id="rotuloPrevia">Prévia na TV</div>
-      <div class="previa" id="previa"><div class="vazio">Escolha uma imagem ou escreva o texto</div></div>
-
-      <div class="acoes">
-        <button class="btn primario" id="btnSalvar" type="submit">Publicar na TV</button>
-      </div>
-      <div class="msg" id="msgForm"></div>
-    </form>
-
-    <!-- LISTA -->
+  <div class="conteudo">
+    <!-- CONFIGURAÇÃO DAS TVs -->
     <div class="painel">
-      <h2>Informativos cadastrados <button class="btn peq" id="btnAtualizar" type="button">↻ Atualizar</button></h2>
-      <div class="filtros" id="filtros">
-        <button data-f="todos" class="sel">Todos</button>
-        <button data-f="noar">No ar</button>
-        <button data-f="agendado">Agendados</button>
-        <button data-f="pausado">Pausados</button>
-        <button data-f="vencido">Vencidos</button>
+      <h2>📺 TVs <span style="font-size:12px;font-weight:400;color:var(--cinza)">o que cada TV está passando agora</span></h2>
+      <div class="cfg">
+        <div>
+          <label>Como as TVs estão montadas</label>
+          <div class="seg" id="cfgGrade">
+            <button type="button" data-v="1x1">1 TV</button>
+            <button type="button" data-v="2x1">2 lado a lado</button>
+            <button type="button" data-v="3x1">3 lado a lado</button>
+            <button type="button" data-v="4x1">4 lado a lado</button>
+            <button type="button" data-v="2x2">2 em cima + 2 embaixo</button>
+          </div>
+          <label>Parede (imagem dividida em todas as TVs)</label>
+          <div class="linha-inline">Entra a cada <input type="number" id="cfgParede" min="0" max="1440"> minutos
+            <span class="ajuda" style="margin:0">(0 = só a parede)</span></div>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="cfgRelogio"> Mostrar relógio no canto dos informativos</label>
+          <div class="acoes"><button type="button" class="btn primario peq" id="btnCfg">Salvar configuração</button></div>
+          <div class="msg" id="msgCfg"></div>
+        </div>
+        <div>
+          <label>Agora no ar</label>
+          <div class="mapa" id="mapa"></div>
+          <div class="mapa-parede" id="mapaParede"></div>
+        </div>
       </div>
-      <div id="lista"></div>
+
+      <details class="instalar">
+        <summary>🖥️ Como ligar no PC das TVs</summary>
+        <div class="ajuda" style="font-size:13px;color:var(--texto)">
+          <p style="margin-top:8px">1. No Windows, em <b>Configurações → Sistema → Tela</b>, deixe as TVs na mesma ordem (TV 1 à esquerda) e anote a resolução de cada TV.</p>
+          <div class="linha-inline" style="margin:8px 0">Resolução de cada TV: <input type="number" id="resW" value="1920" style="width:90px"> × <input type="number" id="resH" value="1080" style="width:90px"></div>
+          <p>2. Abra o <b>Edge</b> nesse PC e entre com a conta Microsoft da ADM (é ela que abre o Power BI e o PI Vision).</p>
+          <p>3. Clique com o botão direito na Área de Trabalho → <b>Novo → Atalho</b> → cole isto → Avançar → nome "TVs" → Concluir:</p>
+          <div class="cmd" id="cmdUm"></div>
+          <p style="margin-top:8px">4. Dê dois cliques no atalho. Abre uma janela cobrindo todas as TVs. Para abrir sozinho ao ligar o PC: aperte <b>Win + R</b>, digite <b>shell:startup</b> e copie o atalho para lá.</p>
+          <p style="margin-top:8px">Dica: deixe a barra de tarefas em <b>ocultar automaticamente</b>.</p>
+          <div class="acoes"><button type="button" class="btn peq" id="copiarCmd">Copiar comando</button></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="grade">
+      <!-- FORMULÁRIO -->
+      <form class="painel" id="form">
+        <h2><span id="tituloForm">Novo conteúdo</span>
+          <button type="button" class="btn peq esconde" id="btnCancelar">Cancelar edição</button></h2>
+
+        <label>Tipo</label>
+        <div class="tipos">
+          <label><input type="radio" name="tipo" value="imagem" checked><span>🖼️ Imagem</span></label>
+          <label><input type="radio" name="tipo" value="video"><span>🎬 Vídeo</span></label>
+          <label><input type="radio" name="tipo" value="texto"><span>📝 Texto</span></label>
+          <label><input type="radio" name="tipo" value="montado"><span>🧩 Montar tela</span></label>
+          <label><input type="radio" name="tipo" value="web"><span>📊 Power BI / Link</span></label>
+        </div>
+
+        <label for="titulo">Título (nome para você achar na lista)</label>
+        <input type="text" id="titulo" required maxlength="120" placeholder="Ex.: Campanha Novembro Azul">
+
+        <label>Onde passar</label>
+        <div class="onde" id="onde"></div>
+        <div class="ajuda" id="ajudaOnde"></div>
+
+        <div id="blocoImagem">
+          <label>Imagem (JPG, PNG, WEBP ou GIF)</label>
+          <div class="arquivo" id="caixaArquivo"></div>
+          <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </div>
+
+        <div id="blocoVideo" class="esconde">
+          <label>Vídeo (MP4, até 50 MB — sem som)</label>
+          <div class="arquivo" id="caixaVideo">Clique aqui para escolher o vídeo</div>
+          <input type="file" id="arqVideo" accept="video/mp4,video/webm" hidden>
+        </div>
+
+        <div id="blocoTexto" class="esconde">
+          <label for="texto">Mensagem</label>
+          <textarea id="texto" maxlength="600" placeholder="Escreva o aviso que vai aparecer na TV"></textarea>
+          <label>Cor de fundo</label>
+          <div class="cores" id="cores"></div>
+        </div>
+
+        <div id="blocoWeb" class="esconde">
+          <label for="url">Link</label>
+          <input type="url" id="url" placeholder="https://app.powerbi.com/reportEmbed?reportId=...">
+          <div class="ajuda">
+            <b>Power BI:</b> abra o relatório → <b>Arquivo → Inserir relatório → Site ou portal</b> → copie o primeiro link.<br>
+            <b>PI Vision:</b> abra a tela no PI Vision e copie o endereço do navegador.<br>
+            <b>Outros sites:</b> alguns não deixam aparecer dentro de outra página — veja na prévia abaixo.
+          </div>
+          <label for="recarregar">Atualizar a página a cada (minutos, 0 = nunca)</label>
+          <input type="number" id="recarregar" min="0" max="1440" value="15">
+        </div>
+
+        <div id="blocoMontar" class="esconde">
+          <label>1. Escolha um modelo para começar</label>
+          <div class="modelos" id="modelos"></div>
+          <label>2. Monte a tela — arraste para mover, puxe o quadradinho verde para mudar o tamanho</label>
+          <div class="montador">
+            <div>
+              <div class="barra-ed">
+                <button type="button" class="btn peq" id="addImg">+ Imagem</button>
+                <button type="button" class="btn peq" id="addTxt">+ Texto</button>
+                <span style="margin-left:auto;font-size:12px;color:var(--cinza)">Fundo:</span>
+                <div class="cores" id="coresFundo"></div>
+                <input type="color" id="corFundoLivre" title="Outra cor">
+              </div>
+              <div id="editor"></div>
+              <div class="ajuda" id="ajudaEditor"></div>
+            </div>
+            <div class="props" id="props"></div>
+          </div>
+          <input type="file" id="arqEl" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </div>
+
+        <div class="linha2">
+          <div><label for="inicio">Começa em</label><input type="date" id="inicio" required></div>
+          <div><label for="fim">Sai da TV depois de</label><input type="date" id="fim" required></div>
+        </div>
+        <div class="atalhos">
+          <span style="font-size:12px;color:var(--cinza);align-self:center">Duração:</span>
+          <button type="button" data-dias="0">Só hoje</button>
+          <button type="button" data-dias="6">1 semana</button>
+          <button type="button" data-dias="29">1 mês</button>
+          <button type="button" data-dias="364">1 ano</button>
+        </div>
+
+        <div class="linha2">
+          <div><label for="duracao">Segundos na tela</label><input type="number" id="duracao" min="3" max="300" value="12"></div>
+          <div><label for="ordem">Ordem na fila</label><input type="number" id="ordem" value="0"></div>
+        </div>
+
+        <div class="rotulo-previa" id="rotuloPrevia">Prévia</div>
+        <div class="previa" id="previa"></div>
+
+        <div class="acoes"><button class="btn primario" id="btnSalvar" type="submit">Publicar</button></div>
+        <div class="msg" id="msgForm"></div>
+      </form>
+
+      <!-- LISTA -->
+      <div class="painel">
+        <h2>Conteúdos cadastrados <button class="btn peq" id="btnAtualizar" type="button">↻ Atualizar</button></h2>
+        <div class="filtros" id="filtros">
+          <button data-f="todos" class="sel">Todos</button>
+          <button data-f="noar">No ar</button>
+          <button data-f="agendado">Agendados</button>
+          <button data-f="pausado">Pausados</button>
+          <button data-f="vencido">Vencidos</button>
+          <select id="filtroOnde"></select>
+        </div>
+        <div id="lista"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -246,13 +333,18 @@ const sb = supabase.createClient(cfg.url, cfg.key);
 const $ = id => document.getElementById(id);
 
 const CORES = ["#0b5d3b", "#1e3a8a", "#7c2d12", "#991b1b", "#6b21a8", "#0f766e", "#1f2937", "#b45309"];
-let itens = [], filtro = "todos", editando = null, arquivoNovo = null, corSel = CORES[0];
+let itens = [], filtro = "todos", filtroOnde = "", editando = null, arquivoNovo = null, videoNovo = null, corSel = CORES[0];
 let lay = { bg: CORES[0], elementos: [] }, sel = null;
+let tvCfg = { grade: "4x1", parede_min: 10, relogio: true };
+let onde = { telas: [1], parede: false };
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: cfg.fuso }).format(new Date());
 const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const br = iso => iso.split("-").reverse().slice(0, 2).join("/");
+const grade = () => { const m = (tvCfg.grade || "4x1").match(/(\d+)x(\d+)/); return { c: +m[1], r: +m[2], n: +m[1] * +m[2] }; };
+const aspectoParede = () => { const g = grade(); return (g.c * 16 / 9) / g.r; };
+const aspectoAtual = () => onde.parede ? aspectoParede() : 16 / 9;
 
 function status(it) {
   const h = hoje();
@@ -262,8 +354,13 @@ function status(it) {
   return "noar";
 }
 const NOMES = { noar: "No ar", agendado: "Agendado", pausado: "Pausado", vencido: "Vencido" };
-
 function msg(el, texto, tipo = "") { el.textContent = texto; el.className = "msg " + tipo; }
+function tipoWeb(u) {
+  if (!u) return "🌐 Link";
+  if (/powerbi\.com/i.test(u)) return "📊 Power BI";
+  if (/pivision/i.test(u)) return "📈 PI Vision";
+  try { return "🌐 " + new URL(u).hostname; } catch (e) { return "🌐 Link"; }
+}
 
 /* ---------- LOGIN ---------- */
 $("formLogin").addEventListener("submit", async e => {
@@ -282,16 +379,105 @@ async function entrar() {
   if (!admin) {
     await sb.auth.signOut();
     $("telaLogin").classList.remove("esconde"); $("telaSistema").classList.add("esconde");
-    return msg($("msgLogin"), "Seu usuário não tem permissão para cadastrar informativos.", "erro");
+    return msg($("msgLogin"), "Seu usuário não tem permissão.", "erro");
   }
   $("usuario").textContent = session.user.email;
   $("telaLogin").classList.add("esconde");
   $("telaSistema").classList.remove("esconde");
+  await carregarConfig();
   limparForm();
   carregar();
 }
-
 $("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+/* ---------- CONFIGURAÇÃO DAS TVs ---------- */
+async function carregarConfig() {
+  const { data } = await sb.from("tv_config").select("*").eq("id", 1).maybeSingle();
+  if (data) tvCfg = data;
+  mostrarConfig();
+}
+function mostrarConfig() {
+  document.querySelectorAll("#cfgGrade button").forEach(b => b.classList.toggle("sel", b.dataset.v === tvCfg.grade));
+  $("cfgParede").value = tvCfg.parede_min;
+  $("cfgRelogio").checked = !!tvCfg.relogio;
+  desenharOnde(); montarFiltroOnde(); comando(); desenharMapa();
+}
+document.querySelectorAll("#cfgGrade button").forEach(b => b.onclick = () => {
+  tvCfg.grade = b.dataset.v; mostrarConfig(); ajustarAspecto();
+});
+$("btnCfg").onclick = async () => {
+  const dados = { grade: tvCfg.grade, parede_min: Math.max(0, +$("cfgParede").value || 0), relogio: $("cfgRelogio").checked };
+  const { error } = await sb.from("tv_config").update(dados).eq("id", 1);
+  if (error) return msg($("msgCfg"), "Erro: " + error.message, "erro");
+  Object.assign(tvCfg, dados);
+  msg($("msgCfg"), "✔ Salvo. As TVs atualizam em alguns segundos.", "ok");
+};
+
+function comando() {
+  const g = grade(), w = +$("resW").value || 1920, h = +$("resH").value || 1080;
+  const url = new URL("index.html", location.href).href;
+  $("cmdUm").textContent = `"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --app="${url}" --window-position=0,0 --window-size=${w * g.c},${h * g.r}`;
+}
+["resW", "resH"].forEach(id => $(id).addEventListener("input", comando));
+$("copiarCmd").onclick = () => { navigator.clipboard.writeText($("cmdUm").textContent); $("copiarCmd").textContent = "✔ Copiado"; };
+
+function desenharMapa() {
+  const g = grade(), box = $("mapa");
+  box.style.gridTemplateColumns = `repeat(${g.c}, 1fr)`;
+  box.innerHTML = "";
+  const noAr = itens.filter(it => status(it) === "noar");
+  for (let n = 1; n <= g.n; n++) {
+    const d = document.createElement("div"); d.className = "tv";
+    const b = document.createElement("b"); b.textContent = "TV " + n; d.appendChild(b);
+    const meus = noAr.filter(it => !it.parede && (it.telas || []).includes(n));
+    if (!meus.length) { const x = document.createElement("div"); x.className = "nada"; x.textContent = "relógio (nada cadastrado)"; d.appendChild(x); }
+    meus.forEach(it => { const x = document.createElement("div"); x.textContent = "• " + it.titulo; d.appendChild(x); });
+    box.appendChild(d);
+  }
+  const par = noAr.filter(it => it.parede);
+  $("mapaParede").textContent = par.length
+    ? `🧱 Parede (${par.length}): ${par.map(i => i.titulo).join(", ")} — entra a cada ${tvCfg.parede_min} min`
+    : "🧱 Parede: nada cadastrado";
+}
+
+/* ---------- ONDE PASSAR ---------- */
+function desenharOnde() {
+  const g = grade(), box = $("onde");
+  box.innerHTML = "";
+  onde.telas = onde.telas.filter(n => n <= g.n);
+  for (let n = 1; n <= g.n; n++) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "TV " + n;
+    b.classList.toggle("sel", !onde.parede && onde.telas.includes(n));
+    b.onclick = () => {
+      onde.parede = false;
+      onde.telas = onde.telas.includes(n) ? onde.telas.filter(x => x !== n) : [...onde.telas, n].sort();
+      desenharOnde(); ajustarAspecto();
+    };
+    box.appendChild(b);
+  }
+  if (g.n > 1) {
+    const t = document.createElement("button"); t.type = "button"; t.textContent = "Todas";
+    t.onclick = () => { onde.parede = false; onde.telas = Array.from({ length: g.n }, (_, i) => i + 1); desenharOnde(); ajustarAspecto(); };
+    box.appendChild(t);
+    const p = document.createElement("button"); p.type = "button"; p.className = "parede"; p.textContent = "🧱 Parede (uma imagem nas " + g.n + ")";
+    p.classList.toggle("sel", onde.parede);
+    p.onclick = () => { onde.parede = !onde.parede; desenharOnde(); ajustarAspecto(); };
+    box.appendChild(p);
+  }
+  const w = +$("resW").value || 1920, h = +$("resH").value || 1080;
+  $("ajudaOnde").textContent = onde.parede
+    ? `Parede: o conteúdo ocupa as ${g.n} TVs juntas. Imagem ideal: ${w * g.c} × ${h * g.r} px.`
+    : "\"Todas\" = cada TV mostra este conteúdo na sua própria tela. Imagem ideal: 1920 × 1080 px.";
+  textoArquivo();
+}
+
+function ajustarAspecto() {
+  const a = aspectoAtual();
+  $("previa").style.aspectRatio = a;
+  $("editor").style.aspectRatio = a;
+  if (tipoAtual() === "montado") desenharEditor();
+  previa();
+}
 
 /* ---------- FORMULÁRIO ---------- */
 const tipoAtual = () => document.querySelector("input[name=tipo]:checked").value;
@@ -299,17 +485,19 @@ const tipoAtual = () => document.querySelector("input[name=tipo]:checked").value
 document.querySelectorAll("input[name=tipo]").forEach(r => r.addEventListener("change", () => {
   const t = tipoAtual();
   $("blocoImagem").classList.toggle("esconde", t !== "imagem");
+  $("blocoVideo").classList.toggle("esconde", t !== "video");
   $("blocoTexto").classList.toggle("esconde", t !== "texto");
+  $("blocoWeb").classList.toggle("esconde", t !== "web");
   $("blocoMontar").classList.toggle("esconde", t !== "montado");
   $("previa").classList.toggle("esconde", t === "montado");
   $("rotuloPrevia").classList.toggle("esconde", t === "montado");
   document.querySelector(".grade").classList.toggle("largo", t === "montado");
-  if (t !== "imagem") $("duracao").value = Math.max(+$("duracao").value || 0, 15);
+  if (t === "web" && +$("duracao").value < 30) $("duracao").value = 60;
+  if (t === "texto" && +$("duracao").value < 15) $("duracao").value = 15;
   if (t === "montado") {
     requestAnimationFrame(() => {
       document.querySelectorAll(".mini-cx").forEach(c => TVRender.fonte(c));
-      if (!lay.elementos.length) aplicarModelo("Imagem à esquerda", true);
-      else desenharEditor();
+      if (!lay.elementos.length) aplicarModelo("Imagem à esquerda", true); else desenharEditor();
     });
   }
   previa();
@@ -328,44 +516,73 @@ document.querySelectorAll(".atalhos button").forEach(b => b.onclick = () => {
   $("fim").value = somaDias($("inicio").value, +b.dataset.dias);
 });
 
+function textoArquivo() {
+  if (arquivoNovo) return;
+  $("caixaArquivo").innerHTML = editando?.imagem_path && editando.tipo === "imagem"
+    ? "Imagem atual mantida (clique para trocar)"
+    : "Clique aqui para escolher a imagem<br><small>" + $("ajudaOnde").textContent.replace(/^.*Imagem ideal: /, "Ideal: ") + "</small>";
+}
 $("caixaArquivo").onclick = () => $("arquivo").click();
 $("arquivo").addEventListener("change", () => {
   const f = $("arquivo").files[0];
   if (!f) return;
-  if (f.size > 15 * 1024 * 1024) { msg($("msgForm"), "Imagem muito grande (máx. 15 MB).", "erro"); return; }
+  if (f.size > 15 * 1024 * 1024) return msg($("msgForm"), "Imagem muito grande (máx. 15 MB).", "erro");
   arquivoNovo = f;
   $("caixaArquivo").textContent = "✔ " + f.name + " (clique para trocar)";
   if (!$("titulo").value) $("titulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
   previa();
 });
+
+$("caixaVideo").onclick = () => $("arqVideo").click();
+$("arqVideo").addEventListener("change", () => {
+  const f = $("arqVideo").files[0];
+  if (!f) return;
+  if (f.size > 50 * 1024 * 1024) return msg($("msgForm"), "Vídeo muito grande (máx. 50 MB). Diminua a qualidade ou corte o vídeo.", "erro");
+  videoNovo = f;
+  $("caixaVideo").textContent = "✔ " + f.name + " (clique para trocar)";
+  if (!$("titulo").value) $("titulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  const v = document.createElement("video");
+  v.preload = "metadata";
+  v.onloadedmetadata = () => { if (isFinite(v.duration)) $("duracao").value = Math.min(300, Math.max(3, Math.ceil(v.duration))); };
+  v.src = URL.createObjectURL(f);
+  previa();
+});
+
 ["titulo", "texto"].forEach(id => $(id).addEventListener("input", previa));
+let tempoUrl = null;
+$("url").addEventListener("input", () => { clearTimeout(tempoUrl); tempoUrl = setTimeout(previa, 800); });
 
 function previa() {
-  const box = $("previa");
-  box.innerHTML = "";
-  if (tipoAtual() === "imagem") {
-    let src = null;
-    if (arquivoNovo) src = URL.createObjectURL(arquivoNovo);
-    else if (editando?.imagem_path) src = urlImg(editando.imagem_path);
+  const box = $("previa"), t = tipoAtual();
+  box.innerHTML = ""; box.style.background = "#000";
+  if (t === "imagem") {
+    let src = arquivoNovo ? URL.createObjectURL(arquivoNovo) : (editando?.tipo === "imagem" && editando.imagem_path ? urlImg(editando.imagem_path) : null);
     if (!src) { box.innerHTML = '<div class="vazio">Escolha uma imagem</div>'; return; }
     const f = document.createElement("div"); f.className = "fundo"; f.style.backgroundImage = `url("${src}")`;
-    const i = document.createElement("img"); i.src = src;
-    box.append(f, i);
-  } else {
+    const i = document.createElement("img"); i.src = src; box.append(f, i);
+  } else if (t === "video") {
+    let src = videoNovo ? URL.createObjectURL(videoNovo) : (editando?.tipo === "video" && editando.imagem_path ? urlImg(editando.imagem_path) : null);
+    if (!src) { box.innerHTML = '<div class="vazio">Escolha um vídeo</div>'; return; }
+    const v = document.createElement("video"); v.src = src; v.muted = true; v.autoplay = true; v.loop = true; box.appendChild(v);
+  } else if (t === "web") {
+    const u = $("url").value.trim();
+    if (!/^https?:\/\//i.test(u)) { box.innerHTML = '<div class="vazio">Cole o link acima para ver a prévia</div>'; return; }
+    const f = document.createElement("iframe"); f.src = u; box.appendChild(f);
+  } else if (t === "texto") {
     box.style.background = corSel;
-    const t = document.createElement("div"); t.className = "txt";
+    const d = document.createElement("div"); d.className = "txt";
     const h = document.createElement("h3"); h.textContent = $("titulo").value || "Título do aviso";
     const p = document.createElement("p"); p.textContent = $("texto").value || "Sua mensagem aparece aqui.";
-    t.append(h, p); box.appendChild(t);
+    d.append(h, p); box.appendChild(d);
   }
-  if (tipoAtual() === "imagem") box.style.background = "#000";
 }
 
-// Reduz a imagem para no máx. 1920x1080 (fica leve na TV)
+// reduz a imagem (fica leve na TV)
 async function prepararImagem(file) {
   if (file.type === "image/gif") return { blob: file, ext: "gif", tipo: "image/gif" };
+  const g = grade(), maxW = onde.parede ? 1920 * g.c : 1920, maxH = onde.parede ? 1080 * g.r : 1080;
   const bmp = await createImageBitmap(file);
-  const s = Math.min(1, 1920 / bmp.width, 1080 / bmp.height);
+  const s = Math.min(1, maxW / bmp.width, maxH / bmp.height);
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
   const ctx = c.getContext("2d");
@@ -374,11 +591,18 @@ async function prepararImagem(file) {
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
   return { blob, ext: "jpg", tipo: "image/jpeg" };
 }
-
+const nomeNovo = ext => `${hoje()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 async function subir(file) {
   const { blob, ext, tipo: mime } = await prepararImagem(file);
-  const novo = `${hoje()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const novo = nomeNovo(ext);
   const { error } = await sb.storage.from(cfg.bucket).upload(novo, blob, { contentType: mime, cacheControl: "31536000" });
+  if (error) throw error;
+  return novo;
+}
+async function subirVideo(file) {
+  const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+  const novo = nomeNovo(ext);
+  const { error } = await sb.storage.from(cfg.bucket).upload(novo, file, { contentType: file.type || "video/mp4", cacheControl: "31536000" });
   if (error) throw error;
   return novo;
 }
@@ -388,46 +612,61 @@ $("form").addEventListener("submit", async e => {
   const tipo = tipoAtual();
   const titulo = $("titulo").value.trim();
   const inicio = $("inicio").value, fim = $("fim").value;
+  const url = $("url").value.trim();
+  const erro = t => msg($("msgForm"), t, "erro");
 
-  if (!titulo) return msg($("msgForm"), "Coloque um título.", "erro");
-  if (fim < inicio) return msg($("msgForm"), "A data de saída não pode ser antes do início.", "erro");
-  if (tipo === "imagem" && !arquivoNovo && !editando?.imagem_path) return msg($("msgForm"), "Escolha uma imagem.", "erro");
-  if (tipo === "texto" && !$("texto").value.trim()) return msg($("msgForm"), "Escreva a mensagem.", "erro");
-  if (tipo === "montado" && !lay.elementos.length) return msg($("msgForm"), "A tela está vazia. Adicione uma imagem ou texto.", "erro");
-  if (tipo === "montado" && lay.elementos.some(e => e.t === "img" && !e.path && !e._file))
-    return msg($("msgForm"), "Tem imagem sem arquivo na tela: clique nela e escolha a imagem (ou exclua).", "erro");
+  if (!titulo) return erro("Coloque um título.");
+  if (!onde.parede && !onde.telas.length) return erro("Escolha em qual TV vai passar.");
+  if (fim < inicio) return erro("A data de saída não pode ser antes do início.");
+  if (tipo === "imagem" && !arquivoNovo && !(editando?.tipo === "imagem" && editando.imagem_path)) return erro("Escolha uma imagem.");
+  if (tipo === "video" && !videoNovo && !(editando?.tipo === "video" && editando.imagem_path)) return erro("Escolha um vídeo.");
+  if (tipo === "texto" && !$("texto").value.trim()) return erro("Escreva a mensagem.");
+  if (tipo === "web" && !/^https?:\/\//i.test(url)) return erro("Cole um link começando com https://");
+  if (tipo === "montado" && !lay.elementos.length) return erro("A tela está vazia. Adicione uma imagem ou texto.");
+  if (tipo === "montado" && lay.elementos.some(x => x.t === "img" && !x.path && !x._file))
+    return erro("Tem imagem sem arquivo na tela: clique nela e escolha a imagem (ou exclua).");
 
   $("btnSalvar").disabled = true;
   try {
-    let caminho = tipo === "imagem" ? (editando?.imagem_path || null) : null;
-    if (tipo === "imagem" && arquivoNovo) { msg($("msgForm"), "Enviando imagem..."); caminho = await subir(arquivoNovo); }
-
+    let caminho = null;
+    if (tipo === "imagem") {
+      caminho = editando?.tipo === "imagem" ? editando.imagem_path : null;
+      if (arquivoNovo) { msg($("msgForm"), "Enviando imagem..."); caminho = await subir(arquivoNovo); }
+    }
+    if (tipo === "video") {
+      caminho = editando?.tipo === "video" ? editando.imagem_path : null;
+      if (videoNovo) { msg($("msgForm"), "Enviando vídeo... (pode demorar)"); caminho = await subirVideo(videoNovo); }
+    }
     let layoutFinal = null;
     if (tipo === "montado") {
-      for (const e of lay.elementos) {
-        if (e.t === "img" && e._file) { msg($("msgForm"), "Enviando imagens..."); e.path = await subir(e._file); delete e._file; }
+      for (const x of lay.elementos) {
+        if (x.t === "img" && x._file) { msg($("msgForm"), "Enviando imagens..."); x.path = await subir(x._file); delete x._file; }
       }
+      lay.aspecto = aspectoAtual();
       layoutFinal = JSON.parse(JSON.stringify(lay, (k, v) => k.startsWith("_") ? undefined : v));
     }
 
     const dados = {
       titulo, tipo,
-      imagem_path: tipo === "imagem" ? caminho : null,
+      imagem_path: caminho,
       texto: tipo === "texto" ? $("texto").value.trim() : null,
       cor: tipo === "montado" ? lay.bg : corSel,
       layout: layoutFinal,
+      url: tipo === "web" ? url : null,
+      recarregar_min: Math.max(0, +$("recarregar").value || 0),
+      telas: onde.parede ? [] : onde.telas,
+      parede: onde.parede,
       duracao_seg: Math.min(300, Math.max(3, +$("duracao").value || 12)),
       data_inicio: inicio, data_fim: fim,
       ordem: +$("ordem").value || 0
     };
 
     msg($("msgForm"), "Salvando...");
-    let r;
-    if (editando) r = await sb.from("tv_informativos").update(dados).eq("id", editando.id);
-    else r = await sb.from("tv_informativos").insert({ ...dados, ativo: true, criado_por: $("usuario").textContent });
+    const r = editando
+      ? await sb.from("tv_informativos").update(dados).eq("id", editando.id)
+      : await sb.from("tv_informativos").insert({ ...dados, ativo: true, criado_por: $("usuario").textContent });
     if (r.error) throw r.error;
 
-    // apaga do armazenamento as imagens que deixaram de ser usadas
     const antes = editando ? [editando.imagem_path, ...TVRender.imagens(editando.layout)].filter(Boolean) : [];
     const depois = [caminho, ...TVRender.imagens(layoutFinal)].filter(Boolean);
     const lixo = antes.filter(x => !depois.includes(x));
@@ -435,7 +674,7 @@ $("form").addEventListener("submit", async e => {
 
     const st = status({ ...dados, ativo: editando ? editando.ativo : true });
     limparForm();
-    msg($("msgForm"), st === "noar" ? "✔ Publicado! Já vai aparecer na TV." : `✔ Salvo (${NOMES[st].toLowerCase()}).`, "ok");
+    msg($("msgForm"), st === "noar" ? "✔ Publicado! Já vai aparecer nas TVs." : `✔ Salvo (${NOMES[st].toLowerCase()}).`, "ok");
     carregar();
   } catch (err) {
     console.error(err);
@@ -446,39 +685,45 @@ $("form").addEventListener("submit", async e => {
 });
 
 function limparForm() {
-  editando = null; arquivoNovo = null;
+  editando = null; arquivoNovo = null; videoNovo = null;
   lay = novoLayout(); sel = null;
+  onde = { telas: [1], parede: false };
   $("form").reset();
   document.querySelector("input[name=tipo][value=imagem]").checked = true;
-  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
-  $("duracao").value = 12; $("ordem").value = 0;
+  $("duracao").value = 12; $("ordem").value = 0; $("recarregar").value = 15;
   $("inicio").value = hoje(); $("fim").value = somaDias(hoje(), 6);
   corSel = CORES[0]; marcarCor();
-  $("caixaArquivo").innerHTML = "Clique aqui para escolher a imagem<br><small>Ideal: horizontal 1920×1080</small>";
-  $("tituloForm").textContent = "Novo informativo";
-  $("btnSalvar").textContent = "Publicar na TV";
+  $("caixaVideo").textContent = "Clique aqui para escolher o vídeo";
+  $("tituloForm").textContent = "Novo conteúdo";
+  $("btnSalvar").textContent = "Publicar";
   $("btnCancelar").classList.add("esconde");
-  previa();
+  desenharOnde();
+  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
+  ajustarAspecto();
 }
 $("btnCancelar").onclick = () => { limparForm(); msg($("msgForm"), ""); };
 
 function editar(it) {
   limparForm();
   editando = it;
+  onde = { telas: (it.telas && it.telas.length ? it.telas : [1]).slice(), parede: !!it.parede };
   if (it.tipo === "montado") lay = JSON.parse(JSON.stringify(it.layout || novoLayout()));
   document.querySelector(`input[name=tipo][value=${it.tipo}]`).checked = true;
-  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
   $("titulo").value = it.titulo;
   $("texto").value = it.texto || "";
+  $("url").value = it.url || "";
+  $("recarregar").value = it.recarregar_min ?? 15;
   corSel = it.cor || CORES[0]; marcarCor();
   $("inicio").value = it.data_inicio; $("fim").value = it.data_fim;
-  $("duracao").value = it.duracao_seg; $("ordem").value = it.ordem;
-  if (it.imagem_path) $("caixaArquivo").textContent = "Imagem atual mantida (clique para trocar)";
-  $("tituloForm").textContent = "Editando informativo";
+  if (it.tipo === "video") $("caixaVideo").textContent = "Vídeo atual mantido (clique para trocar)";
+  $("tituloForm").textContent = "Editando";
   $("btnSalvar").textContent = "Salvar alterações";
   $("btnCancelar").classList.remove("esconde");
-  previa();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  desenharOnde();
+  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
+  $("duracao").value = it.duracao_seg; $("ordem").value = it.ordem;
+  ajustarAspecto();
+  window.scrollTo({ top: $("form").offsetTop - 10, behavior: "smooth" });
 }
 
 /* ---------- LISTA ---------- */
@@ -487,7 +732,7 @@ async function carregar() {
     .order("ativo", { ascending: false }).order("ordem").order("criado_em", { ascending: false });
   if (error) { $("lista").innerHTML = `<div class="vazio-lista">Erro ao carregar: ${error.message}</div>`; return; }
   itens = data;
-  desenharLista();
+  desenharLista(); desenharMapa();
 }
 $("btnAtualizar").onclick = carregar;
 
@@ -496,24 +741,38 @@ document.querySelectorAll("#filtros button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("sel", x === b));
   desenharLista();
 });
+function montarFiltroOnde() {
+  const g = grade();
+  $("filtroOnde").innerHTML = `<option value="">Todas as TVs</option>` +
+    Array.from({ length: g.n }, (_, i) => `<option value="${i + 1}">TV ${i + 1}</option>`).join("") +
+    (g.n > 1 ? `<option value="parede">🧱 Parede</option>` : "");
+  $("filtroOnde").value = filtroOnde;
+}
+$("filtroOnde").onchange = () => { filtroOnde = $("filtroOnde").value; desenharLista(); };
 
 function desenharLista() {
   const box = $("lista");
   box.innerHTML = "";
-  const vis = itens.filter(it => filtro === "todos" || status(it) === filtro);
-  if (!vis.length) { box.innerHTML = '<div class="vazio-lista">Nenhum informativo aqui.</div>'; return; }
+  const vis = itens.filter(it => (filtro === "todos" || status(it) === filtro) &&
+    (!filtroOnde || (filtroOnde === "parede" ? it.parede : !it.parede && (it.telas || []).includes(+filtroOnde))));
+  if (!vis.length) { box.innerHTML = '<div class="vazio-lista">Nada aqui.</div>'; return; }
 
   vis.forEach(it => {
     const st = status(it);
     const linha = document.createElement("div"); linha.className = "item";
-
     const mini = document.createElement("div"); mini.className = "mini";
     if (it.tipo === "montado") {
-      const cx = document.createElement("div"); cx.style.cssText = "position:absolute;inset:0";
+      const cx = document.createElement("div");
+      const asp = (it.layout && it.layout.aspecto) || 16 / 9;
+      cx.style.cssText = `position:absolute;left:0;width:100%;top:50%;transform:translateY(-50%);aspect-ratio:${asp}`;
       TVRender.montar(cx, it.layout, urlImg); mini.appendChild(cx);
       requestAnimationFrame(() => TVRender.fonte(cx));
     } else if (it.tipo === "imagem" && it.imagem_path) {
       const i = document.createElement("img"); i.src = urlImg(it.imagem_path); i.loading = "lazy"; mini.appendChild(i);
+    } else if (it.tipo === "video" && it.imagem_path) {
+      const v = document.createElement("video"); v.src = urlImg(it.imagem_path) + "#t=1"; v.muted = true; v.preload = "metadata"; mini.appendChild(v);
+    } else if (it.tipo === "web") {
+      mini.style.background = "#1f2937"; const t = document.createElement("div"); t.className = "t"; t.textContent = tipoWeb(it.url); mini.appendChild(t);
     } else {
       mini.style.background = it.cor; const t = document.createElement("div"); t.className = "t"; t.textContent = it.titulo; mini.appendChild(t);
     }
@@ -521,17 +780,13 @@ function desenharLista() {
     const info = document.createElement("div");
     const h = document.createElement("h4"); h.textContent = it.titulo;
     const meta = document.createElement("div"); meta.className = "meta";
-    meta.innerHTML = `<span class="selo ${st}">${NOMES[st]}</span>
-      <span>📅 ${br(it.data_inicio)} → ${br(it.data_fim)}</span>
-      <span>⏱ ${it.duracao_seg}s</span><span>#${it.ordem}</span>`;
+    const ondeTxt = it.parede ? `<span class="chip parede">🧱 Parede</span>` : (it.telas || []).map(n => `<span class="chip">TV ${n}</span>`).join("");
+    meta.innerHTML = `<span class="selo ${st}">${NOMES[st]}</span>${ondeTxt}
+      <span>📅 ${br(it.data_inicio)} → ${br(it.data_fim)}</span><span>⏱ ${it.duracao_seg}s</span><span>#${it.ordem}</span>`;
     info.append(h, meta);
 
     const bt = document.createElement("div"); bt.className = "botoes";
-    const bEd = botao("Editar", "", () => editar(it));
-    const bPa = botao(it.ativo ? "Pausar" : "Ativar", "", () => alternar(it));
-    const bEx = botao("Excluir", "perigo", () => excluir(it));
-    bt.append(bEd, bPa, bEx);
-
+    bt.append(botao("Editar", "", () => editar(it)), botao(it.ativo ? "Pausar" : "Ativar", "", () => alternar(it)), botao("Excluir", "perigo", () => excluir(it)));
     linha.append(mini, info, bt);
     box.appendChild(linha);
   });
@@ -543,9 +798,8 @@ async function alternar(it) {
   if (error) return alert("Erro: " + error.message);
   carregar();
 }
-
 async function excluir(it) {
-  if (!confirm(`Excluir "${it.titulo}"? Ele sai da TV na hora.`)) return;
+  if (!confirm(`Excluir "${it.titulo}"? Sai das TVs na hora.`)) return;
   const { error } = await sb.from("tv_informativos").delete().eq("id", it.id);
   if (error) return alert("Erro: " + error.message);
   const arquivos = [it.imagem_path, ...TVRender.imagens(it.layout)].filter(Boolean);
@@ -555,7 +809,7 @@ async function excluir(it) {
 }
 
 /* ---------- MONTAR TELA (editor) ---------- */
-const novoLayout = () => ({ bg: CORES[0], elementos: [] });
+function novoLayout() { return { bg: CORES[0], elementos: [] }; }
 const limita = (v, a, b) => Math.min(b, Math.max(a, v));
 const meio = v => Math.round(v * 2) / 2;
 
@@ -573,7 +827,6 @@ const MODELOS = {
   "Título grande": t => [eSelo(40, 16, 20, "AVISO"), { ...eTit(6, 27, 88, 30, t, "center"), tam: 10 }, { ...eTxt(12, 60, 76, 28, "center"), tam: 4.2 }]
 };
 
-// miniaturas dos modelos
 Object.keys(MODELOS).forEach(nome => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "modelo";
@@ -615,9 +868,17 @@ function prepararNo(no, i) {
 
 function desenharEditor() {
   const ed = $("editor");
+  ed.style.aspectRatio = aspectoAtual();
   TVRender.montar(ed, lay, urlImg, { editor: true });
   TVRender.fonte(ed);
   ed.querySelectorAll(".tv-el").forEach(no => prepararNo(no, +no.dataset.i));
+  // linhas mostrando onde termina cada TV (modo parede)
+  const g = grade();
+  if (onde.parede && g.n > 1) {
+    for (let c = 1; c < g.c; c++) { const d = document.createElement("div"); d.className = "divisa"; d.style.left = (c / g.c * 100) + "%"; ed.appendChild(d); }
+    for (let r = 1; r < g.r; r++) { const d = document.createElement("div"); d.className = "divisa h"; d.style.top = (r / g.r * 100) + "%"; ed.appendChild(d); }
+    $("ajudaEditor").textContent = "As linhas tracejadas mostram onde termina cada TV — evite deixar texto em cima delas.";
+  } else $("ajudaEditor").textContent = "";
   marcarCorFundo();
   painel();
 }
@@ -630,14 +891,8 @@ function atualizarNo(i) {
   prepararNo(novo, i);
   velho.replaceWith(novo);
 }
-
-function marcarSel() {
-  document.querySelectorAll("#editor .tv-el").forEach(d => d.classList.toggle("sel", +d.dataset.i === sel));
-}
-
-$("editor").addEventListener("pointerdown", ev => {
-  if (ev.target === $("editor")) { sel = null; marcarSel(); painel(); }
-});
+function marcarSel() { document.querySelectorAll("#editor .tv-el").forEach(d => d.classList.toggle("sel", +d.dataset.i === sel)); }
+$("editor").addEventListener("pointerdown", ev => { if (ev.target === $("editor")) { sel = null; marcarSel(); painel(); } });
 
 function arrastar(ev, i, modo) {
   ev.preventDefault(); ev.stopPropagation();
@@ -648,7 +903,7 @@ function arrastar(ev, i, modo) {
   const mover = m => {
     const dx = (m.clientX - ini.x) / r.width * 100, dy = (m.clientY - ini.y) / r.height * 100;
     if (modo === "mover") { e.x = meio(limita(ini.ex + dx, 0, 100 - e.w)); e.y = meio(limita(ini.ey + dy, 0, 100 - e.h)); }
-    else { e.w = meio(limita(ini.ew + dx, 3, 100 - e.x)); e.h = meio(limita(ini.eh + dy, 3, 100 - e.y)); }
+    else { e.w = meio(limita(ini.ew + dx, 1, 100 - e.x)); e.h = meio(limita(ini.eh + dy, 3, 100 - e.y)); }
     Object.assign(no.style, { left: e.x + "%", top: e.y + "%", width: e.w + "%", height: e.h + "%" });
   };
   const soltar = () => { removeEventListener("pointermove", mover); removeEventListener("pointerup", soltar); };
@@ -656,7 +911,6 @@ function arrastar(ev, i, modo) {
   addEventListener("pointerup", soltar);
 }
 
-/* painel de propriedades */
 const FUNDOS = [["", "Nenhuma"], ["rgba(0,0,0,0.35)", "Escura transparente"], ["rgba(255,255,255,0.2)", "Clara transparente"],
   ["#ffffff", "Branca"], ["#111111", "Preta"], ["#15803d", "Verde"], ["#facc15", "Amarela"], ["#dc2626", "Vermelha"]];
 
@@ -671,11 +925,10 @@ function painel() {
       Use <b>+ Imagem</b> e <b>+ Texto</b> para colocar mais coisas.</div>`;
     return;
   }
-
   if (e.t === "txt") {
     p.innerHTML = `<h3>📝 Texto</h3>
       <label>Texto</label><textarea id="pTexto" maxlength="400"></textarea>
-      <label>Tamanho da letra</label><input type="range" id="pTam" min="1.5" max="20" step="0.5">
+      <label>Tamanho da letra</label><input type="range" id="pTam" min="1.5" max="25" step="0.5">
       <div class="linha2">
         <div><label>Cor da letra</label><input type="color" id="pCor"></div>
         <div><label>Estilo</label><div class="seg" id="pNeg"><button type="button" data-v="0">Normal</button><button type="button" data-v="1"><b>Negrito</b></button></div></div>
@@ -708,7 +961,6 @@ function painel() {
     $("pRaio").oninput = () => { e.raio = +$("pRaio").value; atualizarNo(sel); };
     segmento("pFit", e.fit || "cover", v => { e.fit = v; });
   }
-
   p.insertAdjacentHTML("beforeend", `<div class="acoes-el">
       <button type="button" class="btn peq" id="pFrente">⬆ Para frente</button>
       <button type="button" class="btn peq" id="pTras">⬇ Para trás</button>
@@ -733,21 +985,15 @@ function segmento(id, atual, aoMudar) {
     };
   });
 }
-
 function trocarCamada(d) {
   const j = sel + d;
   if (j < 0 || j >= lay.elementos.length) return;
   [lay.elementos[sel], lay.elementos[j]] = [lay.elementos[j], lay.elementos[sel]];
   sel = j; desenharEditor();
 }
+function excluirSel() { if (sel === null) return; lay.elementos.splice(sel, 1); sel = null; desenharEditor(); }
 
-function excluirSel() {
-  if (sel === null) return;
-  lay.elementos.splice(sel, 1); sel = null; desenharEditor();
-}
-
-/* adicionar */
-let alvoImagem = null;   // índice do elemento ou "novo"
+let alvoImagem = null;
 function escolherImagem(i) { alvoImagem = i; $("arqEl").value = ""; $("arqEl").click(); }
 $("addImg").onclick = () => escolherImagem("novo");
 $("addTxt").onclick = () => {
@@ -755,7 +1001,6 @@ $("addTxt").onclick = () => {
   sel = lay.elementos.length - 1; desenharEditor();
   $("pTexto").select();
 };
-
 $("arqEl").addEventListener("change", () => {
   const f = $("arqEl").files[0];
   if (!f) return;
@@ -764,7 +1009,8 @@ $("arqEl").addEventListener("change", () => {
   const im = new Image();
   im.onload = () => {
     if (alvoImagem === "novo") {
-      let w = 40, h = 40 * (im.height / im.width) * (16 / 9);
+      const a = aspectoAtual();
+      let w = 40 / (a / (16 / 9)), h = w * (im.height / im.width) * a;
       if (h > 80) { w = w * 80 / h; h = 80; }
       lay.elementos.push({ ...eImg(meio((100 - w) / 2), meio((100 - h) / 2), meio(w), meio(h)), _file: f, _src: src });
       sel = lay.elementos.length - 1;
@@ -777,7 +1023,6 @@ $("arqEl").addEventListener("change", () => {
   im.src = src;
 });
 
-/* cor de fundo da tela */
 [...CORES, "#ffffff"].forEach(c => {
   const b = document.createElement("button");
   b.type = "button"; b.style.background = c; b.dataset.cor = c;
@@ -790,7 +1035,6 @@ function marcarCorFundo() {
   if (/^#[0-9a-f]{6}$/i.test(lay.bg)) $("corFundoLivre").value = lay.bg;
 }
 
-/* teclado */
 document.addEventListener("keydown", ev => {
   if (tipoAtual() !== "montado" || sel === null) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -803,10 +1047,10 @@ document.addEventListener("keydown", ev => {
     atualizarNo(sel);
   } else if (ev.key === "Delete") { ev.preventDefault(); excluirSel(); }
 });
-
 addEventListener("resize", () => { if (tipoAtual() === "montado") TVRender.fonte($("editor")); });
 
 /* ---------- INÍCIO ---------- */
+mostrarConfig();
 limparForm();
 entrar();
 </script>
