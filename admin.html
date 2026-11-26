@@ -161,7 +161,7 @@
     <b>📺 Informativos da TV</b>
     <div class="dir">
       <span id="usuario"></span>
-      <a href="index.html" target="_blank">Abrir TVs ↗</a>
+      <a href="index.html" target="_blank" id="abrirTVs">Abrir TVs ↗</a>
       <button class="btn peq" id="btnSair">Sair</button>
     </div>
   </div>
@@ -169,7 +169,14 @@
   <div class="conteudo">
     <!-- CONFIGURAÇÃO DAS TVs -->
     <div class="painel">
-      <h2>📺 TVs <span style="font-size:12px;font-weight:400;color:var(--cinza)">o que cada TV está passando agora</span></h2>
+      <h2>📺 Bloco de TVs
+        <span class="linha-inline" style="font-size:13px;font-weight:400">
+          <select id="selBloco" style="width:auto;min-width:160px"></select>
+          <button type="button" class="btn peq" id="btnNovoBloco">+ Novo bloco</button>
+          <button type="button" class="btn peq" id="btnRenomear">Renomear</button>
+          <button type="button" class="btn peq perigo" id="btnExcluirBloco">Excluir bloco</button>
+        </span></h2>
+      <div class="ajuda" style="margin-bottom:6px">Cada bloco é um setor com suas TVs e seus próprios conteúdos. Link das TVs deste bloco: <b id="linkBloco"></b></div>
       <div class="cfg">
         <div>
           <label>Como as TVs estão montadas</label>
@@ -179,6 +186,8 @@
             <button type="button" data-v="3x1">3 lado a lado</button>
             <button type="button" data-v="4x1">4 lado a lado</button>
             <button type="button" data-v="2x2">2 em cima + 2 embaixo</button>
+            <button type="button" data-v="3x2">3 + 3</button>
+            <button type="button" data-v="4x2">4 + 4</button>
           </div>
           <label>Parede (imagem dividida em todas as TVs)</label>
           <div class="linha-inline">Entra a cada <input type="number" id="cfgParede" min="0" max="1440"> minutos
@@ -199,6 +208,8 @@
         <div class="ajuda" style="font-size:13px;color:var(--texto)">
           <p style="margin-top:8px">1. No Windows, em <b>Configurações → Sistema → Tela</b>, deixe as TVs na mesma ordem (TV 1 à esquerda) e anote a resolução de cada TV.</p>
           <div class="linha-inline" style="margin:8px 0">Resolução de cada TV: <input type="number" id="resW" value="1920" style="width:90px"> × <input type="number" id="resH" value="1080" style="width:90px"></div>
+          <div class="linha-inline" style="margin:8px 0">Onde este bloco começa na área de trabalho (px): X <input type="number" id="posX" value="0" style="width:90px"> Y <input type="number" id="posY" value="0" style="width:90px"></div>
+          <p>Se o mesmo PC tiver 2 blocos (ex.: 8 TVs), o bloco 2 começa onde o 1 termina — ex.: X = 7680 quando o bloco 1 tem 4 TVs de 1920. Faça um atalho para cada bloco. Esses números são salvos junto com "Salvar configuração".</p>
           <p>2. Abra o <b>Edge</b> nesse PC e entre com a conta Microsoft da ADM (é ela que abre o Power BI e o PI Vision).</p>
           <p>3. Clique com o botão direito na Área de Trabalho → <b>Novo → Atalho</b> → cole isto → Avançar → nome "TVs" → Concluir:</p>
           <div class="cmd" id="cmdUm"></div>
@@ -335,7 +346,8 @@ const $ = id => document.getElementById(id);
 const CORES = ["#0b5d3b", "#1e3a8a", "#7c2d12", "#991b1b", "#6b21a8", "#0f766e", "#1f2937", "#b45309"];
 let itens = [], filtro = "todos", filtroOnde = "", editando = null, arquivoNovo = null, videoNovo = null, corSel = CORES[0];
 let lay = { bg: CORES[0], elementos: [] }, sel = null;
-let tvCfg = { grade: "4x1", parede_min: 10, relogio: true };
+let tvCfg = { grade: "4x1", parede_min: 10, relogio: true, pos_x: 0, pos_y: 0, res_w: 1920, res_h: 1080 };   // = bloco atual
+let blocos = [];
 let onde = { telas: [1], parede: false };
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
@@ -391,34 +403,82 @@ async function entrar() {
 $("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 /* ---------- CONFIGURAÇÃO DAS TVs ---------- */
-async function carregarConfig() {
-  const { data } = await sb.from("tv_config").select("*").eq("id", 1).maybeSingle();
-  if (data) tvCfg = data;
+function lembrar(id) { try { localStorage.setItem("tvBloco", id); } catch (e) {} }
+function lembrado() { try { return +localStorage.getItem("tvBloco"); } catch (e) { return 0; } }
+
+async function carregarConfig(idEscolhido) {
+  const { data, error } = await sb.from("tv_blocos").select("*").order("id");
+  if (error) return msg($("msgCfg"), "Erro: " + error.message, "erro");
+  blocos = data;
+  const quer = idEscolhido || tvCfg.id || lembrado();
+  tvCfg = { ...(blocos.find(b => b.id === quer) || blocos[0]) };
+  lembrar(tvCfg.id);
+  $("selBloco").innerHTML = blocos.map(b => `<option value="${b.id}">${b.nome}</option>`).join("");
+  $("selBloco").value = tvCfg.id;
   mostrarConfig();
 }
+$("selBloco").onchange = async () => { await carregarConfig(+$("selBloco").value); limparForm(); carregar(); };
+
+$("btnNovoBloco").onclick = async () => {
+  const nome = prompt("Nome do novo bloco (ex.: Bloco 2 — Refinaria):", "Bloco " + (blocos.length + 1));
+  if (!nome) return;
+  const nums = blocos.map(b => parseInt(b.codigo)).filter(n => !isNaN(n));
+  const codigo = String((nums.length ? Math.max(...nums) : 0) + 1);
+  const ult = blocos[blocos.length - 1] || tvCfg;
+  const g = (ult.grade || "4x1").match(/(\d+)x(\d+)/);
+  const { data, error } = await sb.from("tv_blocos").insert({
+    codigo, nome: nome.trim().slice(0, 60), grade: "4x1",
+    pos_x: (ult.pos_x || 0) + (ult.res_w || 1920) * +g[1], pos_y: ult.pos_y || 0
+  }).select().single();
+  if (error) return alert("Erro: " + error.message);
+  await carregarConfig(data.id); limparForm(); carregar();
+};
+$("btnRenomear").onclick = async () => {
+  const nome = prompt("Novo nome do bloco:", tvCfg.nome);
+  if (!nome) return;
+  const { error } = await sb.from("tv_blocos").update({ nome: nome.trim().slice(0, 60) }).eq("id", tvCfg.id);
+  if (error) return alert("Erro: " + error.message);
+  carregarConfig(tvCfg.id);
+};
+$("btnExcluirBloco").onclick = async () => {
+  if (blocos.length < 2) return alert("Precisa ter pelo menos 1 bloco.");
+  if (!confirm(`Excluir "${tvCfg.nome}" e TODOS os conteúdos dele?`)) return;
+  const meus = itens.slice();
+  const { error } = await sb.from("tv_blocos").delete().eq("id", tvCfg.id);
+  if (error) return alert("Erro: " + error.message);
+  await apagarArquivos(meus.flatMap(arquivosDe), meus.map(i => i.id));
+  tvCfg = {}; lembrar(0);
+  await carregarConfig(); limparForm(); carregar();
+};
 function mostrarConfig() {
   document.querySelectorAll("#cfgGrade button").forEach(b => b.classList.toggle("sel", b.dataset.v === tvCfg.grade));
   $("cfgParede").value = tvCfg.parede_min;
   $("cfgRelogio").checked = !!tvCfg.relogio;
+  $("resW").value = tvCfg.res_w || 1920; $("resH").value = tvCfg.res_h || 1080;
+  $("posX").value = tvCfg.pos_x || 0; $("posY").value = tvCfg.pos_y || 0;
+  $("linkBloco").textContent = linkTV();
+  $("abrirTVs").href = linkTV();
   desenharOnde(); montarFiltroOnde(); comando(); desenharMapa();
 }
 document.querySelectorAll("#cfgGrade button").forEach(b => b.onclick = () => {
   tvCfg.grade = b.dataset.v; mostrarConfig(); ajustarAspecto();
 });
 $("btnCfg").onclick = async () => {
-  const dados = { grade: tvCfg.grade, parede_min: Math.max(0, +$("cfgParede").value || 0), relogio: $("cfgRelogio").checked };
-  const { error } = await sb.from("tv_config").update(dados).eq("id", 1);
+  const dados = { grade: tvCfg.grade, parede_min: Math.max(0, +$("cfgParede").value || 0), relogio: $("cfgRelogio").checked,
+    res_w: +$("resW").value || 1920, res_h: +$("resH").value || 1080, pos_x: +$("posX").value || 0, pos_y: +$("posY").value || 0 };
+  const { error } = await sb.from("tv_blocos").update(dados).eq("id", tvCfg.id);
   if (error) return msg($("msgCfg"), "Erro: " + error.message, "erro");
   Object.assign(tvCfg, dados);
   msg($("msgCfg"), "✔ Salvo. As TVs atualizam em alguns segundos.", "ok");
 };
 
+function linkTV() { return new URL("./", location.href).href + "?b=" + (tvCfg.codigo || "1"); }
 function comando() {
   const g = grade(), w = +$("resW").value || 1920, h = +$("resH").value || 1080;
-  const url = new URL("index.html", location.href).href;
-  $("cmdUm").textContent = `"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --app="${url}" --window-position=0,0 --window-size=${w * g.c},${h * g.r}`;
+  const x = +$("posX").value || 0, y = +$("posY").value || 0;
+  $("cmdUm").textContent = `"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --app="${linkTV()}" --window-position=${x},${y} --window-size=${w * g.c},${h * g.r}`;
 }
-["resW", "resH"].forEach(id => $(id).addEventListener("input", comando));
+["resW", "resH", "posX", "posY"].forEach(id => $(id).addEventListener("input", comando));
 $("copiarCmd").onclick = () => { navigator.clipboard.writeText($("cmdUm").textContent); $("copiarCmd").textContent = "✔ Copiado"; };
 
 function desenharMapa() {
@@ -543,7 +603,11 @@ $("arqVideo").addEventListener("change", () => {
   if (!$("titulo").value) $("titulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
   const v = document.createElement("video");
   v.preload = "metadata";
-  v.onloadedmetadata = () => { if (isFinite(v.duration)) $("duracao").value = Math.min(300, Math.max(3, Math.ceil(v.duration))); };
+  v.onloadedmetadata = () => {
+    if (isFinite(v.duration)) $("duracao").value = Math.min(300, Math.max(3, Math.ceil(v.duration)));
+    if (!v.videoWidth) msg($("msgForm"), "⚠ Este vídeo não abre no navegador (formato). Converta para MP4 H.264 antes de enviar.", "erro");
+  };
+  v.onerror = () => msg($("msgForm"), "⚠ Este vídeo não abre no navegador (formato). Converta para MP4 H.264 antes de enviar.", "erro");
   v.src = URL.createObjectURL(f);
   previa();
 });
@@ -664,13 +728,12 @@ $("form").addEventListener("submit", async e => {
     msg($("msgForm"), "Salvando...");
     const r = editando
       ? await sb.from("tv_informativos").update(dados).eq("id", editando.id)
-      : await sb.from("tv_informativos").insert({ ...dados, ativo: true, criado_por: $("usuario").textContent });
+      : await sb.from("tv_informativos").insert({ ...dados, bloco_id: tvCfg.id, ativo: true, criado_por: $("usuario").textContent });
     if (r.error) throw r.error;
 
     const antes = editando ? [editando.imagem_path, ...TVRender.imagens(editando.layout)].filter(Boolean) : [];
     const depois = [caminho, ...TVRender.imagens(layoutFinal)].filter(Boolean);
-    const lixo = antes.filter(x => !depois.includes(x));
-    if (lixo.length) await sb.storage.from(cfg.bucket).remove(lixo);
+    await apagarArquivos(antes.filter(x => !depois.includes(x)), []);
 
     const st = status({ ...dados, ativo: editando ? editando.ativo : true });
     limparForm();
@@ -728,7 +791,8 @@ function editar(it) {
 
 /* ---------- LISTA ---------- */
 async function carregar() {
-  const { data, error } = await sb.from("tv_informativos").select("*")
+  if (!tvCfg.id) return;
+  const { data, error } = await sb.from("tv_informativos").select("*").eq("bloco_id", tvCfg.id)
     .order("ativo", { ascending: false }).order("ordem").order("criado_em", { ascending: false });
   if (error) { $("lista").innerHTML = `<div class="vazio-lista">Erro ao carregar: ${error.message}</div>`; return; }
   itens = data;
@@ -786,12 +850,36 @@ function desenharLista() {
     info.append(h, meta);
 
     const bt = document.createElement("div"); bt.className = "botoes";
-    bt.append(botao("Editar", "", () => editar(it)), botao(it.ativo ? "Pausar" : "Ativar", "", () => alternar(it)), botao("Excluir", "perigo", () => excluir(it)));
+    bt.append(botao("Editar", "", () => editar(it)), botao(it.ativo ? "Pausar" : "Ativar", "", () => alternar(it)),
+      botao("Copiar p/ bloco", "", () => copiarPara(it)), botao("Excluir", "perigo", () => excluir(it)));
     linha.append(mini, info, bt);
     box.appendChild(linha);
   });
 }
 function botao(txt, cls, fn) { const b = document.createElement("button"); b.className = "btn peq " + cls; b.textContent = txt; b.onclick = fn; return b; }
+
+const arquivosDe = it => [it.imagem_path, ...TVRender.imagens(it.layout)].filter(Boolean);
+
+// só apaga do armazenamento o que nenhum outro conteúdo (de nenhum bloco) usa
+async function apagarArquivos(caminhos, idsSaindo) {
+  if (!caminhos.length) return;
+  const { data } = await sb.from("tv_informativos").select("id,imagem_path,layout");
+  const usados = new Set((data || []).filter(i => !idsSaindo.includes(i.id)).flatMap(arquivosDe));
+  const lixo = [...new Set(caminhos)].filter(c => !usados.has(c));
+  if (lixo.length) await sb.storage.from(cfg.bucket).remove(lixo);
+}
+
+async function copiarPara(it) {
+  const outros = blocos.filter(b => b.id !== tvCfg.id);
+  if (!outros.length) return alert("Crie outro bloco primeiro (botão + Novo bloco).");
+  const op = prompt("Copiar para qual bloco? Digite o número:\n" + outros.map((b, i) => `${i + 1} — ${b.nome}`).join("\n"), "1");
+  const destino = outros[(+op || 0) - 1];
+  if (!destino) return;
+  const { id, criado_em, atualizado_em, ...resto } = it;
+  const { error } = await sb.from("tv_informativos").insert({ ...resto, bloco_id: destino.id });
+  if (error) return alert("Erro: " + error.message);
+  alert(`✔ Copiado para "${destino.nome}".`);
+}
 
 async function alternar(it) {
   const { error } = await sb.from("tv_informativos").update({ ativo: !it.ativo }).eq("id", it.id);
@@ -802,8 +890,7 @@ async function excluir(it) {
   if (!confirm(`Excluir "${it.titulo}"? Sai das TVs na hora.`)) return;
   const { error } = await sb.from("tv_informativos").delete().eq("id", it.id);
   if (error) return alert("Erro: " + error.message);
-  const arquivos = [it.imagem_path, ...TVRender.imagens(it.layout)].filter(Boolean);
-  if (arquivos.length) await sb.storage.from(cfg.bucket).remove(arquivos);
+  await apagarArquivos(arquivosDe(it), [it.id]);
   if (editando?.id === it.id) limparForm();
   carregar();
 }
