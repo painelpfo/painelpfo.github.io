@@ -39,6 +39,8 @@
   .slide.texto h1 { font-size:8.5vh; line-height:1.05; font-weight:800; margin-bottom:3.5vh; max-width:85vw; }
   .slide.texto p { font-size:4.4vh; line-height:1.35; white-space:pre-wrap; max-width:80vw; opacity:.95; }
 
+  .slide.montado .tv-caixa { position:absolute; overflow:hidden; }
+
   #indicador { position:absolute; right:2vw; bottom:2.2vh; display:flex; gap:.9vh; z-index:4; }
   #indicador i { width:1.2vh; height:1.2vh; border-radius:50%; background:rgba(255,255,255,.3); transition:.3s; }
   #indicador i.on { background:#fff; width:3.2vh; border-radius:99px; }
@@ -73,6 +75,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="render.js"></script>
 <script>
 const cfg = window.TV_CONFIG;
 const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
@@ -84,7 +87,7 @@ $("localTopo").textContent = "· " + cfg.local;
 let lista = [], idx = -1, timer = null, ativo = null, assinatura = "";
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
-const chave = it => JSON.stringify([it.id, it.titulo, it.tipo, it.imagem_path, it.texto, it.cor, it.duracao_seg]);
+const chave = it => JSON.stringify([it.id, it.titulo, it.tipo, it.imagem_path, it.texto, it.cor, it.duracao_seg, it.layout]);
 
 /* ---------- Relógio ---------- */
 function relogio() {
@@ -99,7 +102,7 @@ relogio(); setInterval(relogio, 1000);
 /* ---------- Dados ---------- */
 async function carregar() {
   const { data, error } = await sb.from("tv_informativos")
-    .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em")
+    .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em,layout")
     .order("ordem", { ascending: true })
     .order("criado_em", { ascending: false });
 
@@ -112,7 +115,10 @@ async function carregar() {
   lista = data;
 
   // pré-carrega as imagens
-  lista.forEach(it => { if (it.tipo === "imagem" && it.imagem_path) new Image().src = urlImg(it.imagem_path); });
+  lista.forEach(it => {
+    if (it.tipo === "imagem" && it.imagem_path) new Image().src = urlImg(it.imagem_path);
+    if (it.tipo === "montado") TVRender.imagens(it.layout).forEach(p => new Image().src = urlImg(p));
+  });
 
   if (!lista.length) { pararTudo(); return; }
   if (!timer) proximo();
@@ -125,7 +131,14 @@ function criarSlide(it) {
   el.className = "slide";
   el.dataset.key = chave(it);
 
-  if (it.tipo === "imagem" && it.imagem_path) {
+  if (it.tipo === "montado") {
+    el.classList.add("montado");
+    el.style.background = (it.layout && it.layout.bg) || "#0b5d3b";
+    const caixa = document.createElement("div");
+    caixa.className = "tv-caixa";
+    TVRender.montar(caixa, it.layout, urlImg);
+    el.appendChild(caixa);
+  } else if (it.tipo === "imagem" && it.imagem_path) {
     const src = urlImg(it.imagem_path);
     const fundo = document.createElement("div");
     fundo.className = "fundo";
@@ -158,6 +171,7 @@ function proximo() {
   } else {
     const el = criarSlide(it);
     $("palco").insertBefore(el, $("indicador"));
+    encaixar(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
     const antigo = ativo; ativo = el;
     if (antigo) { antigo.classList.remove("on"); setTimeout(() => antigo.remove(), 1100); }
@@ -167,6 +181,18 @@ function proximo() {
   desenharIndicador();
   timer = setTimeout(proximo, dur);
 }
+
+// mantém a tela montada em 16:9, centralizada no espaço disponível
+function encaixar(slide) {
+  const caixa = slide.querySelector(".tv-caixa");
+  if (!caixa) return;
+  const W = $("palco").clientWidth, H = $("palco").clientHeight;
+  let w = W, h = W * 9 / 16;
+  if (h > H) { h = H; w = H * 16 / 9; }
+  Object.assign(caixa.style, { width: w + "px", height: h + "px", left: (W - w) / 2 + "px", top: (H - h) / 2 + "px" });
+  TVRender.fonte(caixa);
+}
+window.addEventListener("resize", () => document.querySelectorAll(".slide").forEach(encaixar));
 
 function pararTudo() {
   clearTimeout(timer); timer = null; idx = -1;

@@ -45,7 +45,7 @@
   .painel { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:18px; }
   .painel h2 { font-size:16px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
 
-  .tipos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .tipos { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:6px; }
   .tipos label { margin:0; border:1px solid #cfd8d3; border-radius:8px; padding:10px; text-align:center; cursor:pointer; font-weight:600; }
   .tipos input { display:none; }
   .tipos input:checked + span { color:var(--verde); }
@@ -72,6 +72,33 @@
   .rotulo-previa { font-size:12px; color:var(--cinza); margin-top:14px; }
 
   .acoes { display:flex; gap:8px; margin-top:16px; }
+
+  /* Montar tela */
+  .grade.largo > .painel { grid-column:1/-1; }
+  .modelos { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .modelo { width:130px; cursor:pointer; border:1px solid #cfd8d3; border-radius:8px; padding:5px; background:#fff; font-size:11.5px; font-weight:600; }
+  .modelo:hover { border-color:var(--verde2); }
+  .modelo .mini-cx { aspect-ratio:16/9; position:relative; overflow:hidden; border-radius:5px; margin-bottom:4px; }
+  .montador { display:grid; grid-template-columns:1fr 300px; gap:16px; margin-top:6px; align-items:start; }
+  @media (max-width:1100px) { .montador { grid-template-columns:1fr; } }
+  .barra-ed { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .barra-ed input[type=color] { width:30px; height:28px; padding:0; border:1px solid #cfd8d3; border-radius:6px; background:#fff; }
+  #editor { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:8px; user-select:none; touch-action:none;
+    box-shadow:0 0 0 1px #cfd8d3; background:#0b5d3b; }
+  #editor .tv-el { cursor:move; outline:1px dashed rgba(255,255,255,.45); outline-offset:-1px; }
+  #editor .tv-el.sel { outline:2px solid #22c55e; }
+  #editor .alca { position:absolute; right:0; bottom:0; width:14px; height:14px; background:#22c55e; border:2px solid #fff;
+    cursor:nwse-resize; display:none; font-size:0; }
+  #editor .tv-el.sel .alca { display:block; }
+  .props { background:#f7f9f8; border:1px solid var(--borda); border-radius:10px; padding:14px; }
+  .props h3 { font-size:14px; margin-bottom:2px; }
+  .props .dica { color:var(--cinza); font-size:13px; line-height:1.6; }
+  .props input[type=color] { width:100%; height:36px; padding:2px; border:1px solid #cfd8d3; border-radius:8px; background:#fff; }
+  .props input[type=range] { width:100%; }
+  .seg { display:flex; gap:4px; }
+  .seg button { flex:1; border:1px solid #cfd8d3; background:#fff; border-radius:6px; padding:6px 4px; cursor:pointer; font-size:12.5px; }
+  .seg button.sel { background:var(--texto); color:#fff; border-color:var(--texto); }
+  .props .acoes-el { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:14px; }
 
   /* Lista */
   .filtros { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; }
@@ -130,10 +157,31 @@
       <div class="tipos">
         <label><input type="radio" name="tipo" value="imagem" checked><span>🖼️ Imagem / arte</span></label>
         <label><input type="radio" name="tipo" value="texto"><span>📝 Só texto</span></label>
+        <label><input type="radio" name="tipo" value="montado"><span>🧩 Montar tela</span></label>
       </div>
 
       <label for="titulo">Título</label>
       <input type="text" id="titulo" required maxlength="120" placeholder="Ex.: Campanha Novembro Azul">
+
+      <div id="blocoMontar" class="esconde">
+        <label>1. Escolha um modelo para começar</label>
+        <div class="modelos" id="modelos"></div>
+        <label>2. Monte a tela — arraste para mover, puxe o quadradinho verde para mudar o tamanho</label>
+        <div class="montador">
+          <div>
+            <div class="barra-ed">
+              <button type="button" class="btn peq" id="addImg">+ Imagem</button>
+              <button type="button" class="btn peq" id="addTxt">+ Texto</button>
+              <span style="margin-left:auto;font-size:12px;color:var(--cinza)">Fundo:</span>
+              <div class="cores" id="coresFundo"></div>
+              <input type="color" id="corFundoLivre" title="Outra cor">
+            </div>
+            <div id="editor"></div>
+          </div>
+          <div class="props" id="props"></div>
+        </div>
+        <input type="file" id="arqEl" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
 
       <div id="blocoImagem">
         <label>Imagem (JPG, PNG, WEBP ou GIF)</label>
@@ -165,7 +213,7 @@
         <div><label for="ordem">Ordem na fila</label><input type="number" id="ordem" value="0"></div>
       </div>
 
-      <div class="rotulo-previa">Prévia na TV</div>
+      <div class="rotulo-previa" id="rotuloPrevia">Prévia na TV</div>
       <div class="previa" id="previa"><div class="vazio">Escolha uma imagem ou escreva o texto</div></div>
 
       <div class="acoes">
@@ -191,6 +239,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="render.js"></script>
 <script>
 const cfg = window.TV_CONFIG;
 const sb = supabase.createClient(cfg.url, cfg.key);
@@ -198,6 +247,7 @@ const $ = id => document.getElementById(id);
 
 const CORES = ["#0b5d3b", "#1e3a8a", "#7c2d12", "#991b1b", "#6b21a8", "#0f766e", "#1f2937", "#b45309"];
 let itens = [], filtro = "todos", editando = null, arquivoNovo = null, corSel = CORES[0];
+let lay = { bg: CORES[0], elementos: [] }, sel = null;
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: cfg.fuso }).format(new Date());
@@ -247,10 +297,21 @@ $("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload();
 const tipoAtual = () => document.querySelector("input[name=tipo]:checked").value;
 
 document.querySelectorAll("input[name=tipo]").forEach(r => r.addEventListener("change", () => {
-  const img = tipoAtual() === "imagem";
-  $("blocoImagem").classList.toggle("esconde", !img);
-  $("blocoTexto").classList.toggle("esconde", img);
-  if (!img) $("duracao").value = Math.max(+$("duracao").value || 0, 15);
+  const t = tipoAtual();
+  $("blocoImagem").classList.toggle("esconde", t !== "imagem");
+  $("blocoTexto").classList.toggle("esconde", t !== "texto");
+  $("blocoMontar").classList.toggle("esconde", t !== "montado");
+  $("previa").classList.toggle("esconde", t === "montado");
+  $("rotuloPrevia").classList.toggle("esconde", t === "montado");
+  document.querySelector(".grade").classList.toggle("largo", t === "montado");
+  if (t !== "imagem") $("duracao").value = Math.max(+$("duracao").value || 0, 15);
+  if (t === "montado") {
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".mini-cx").forEach(c => TVRender.fonte(c));
+      if (!lay.elementos.length) aplicarModelo("Imagem à esquerda", true);
+      else desenharEditor();
+    });
+  }
   previa();
 }));
 
@@ -314,6 +375,14 @@ async function prepararImagem(file) {
   return { blob, ext: "jpg", tipo: "image/jpeg" };
 }
 
+async function subir(file) {
+  const { blob, ext, tipo: mime } = await prepararImagem(file);
+  const novo = `${hoje()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from(cfg.bucket).upload(novo, blob, { contentType: mime, cacheControl: "31536000" });
+  if (error) throw error;
+  return novo;
+}
+
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const tipo = tipoAtual();
@@ -324,27 +393,29 @@ $("form").addEventListener("submit", async e => {
   if (fim < inicio) return msg($("msgForm"), "A data de saída não pode ser antes do início.", "erro");
   if (tipo === "imagem" && !arquivoNovo && !editando?.imagem_path) return msg($("msgForm"), "Escolha uma imagem.", "erro");
   if (tipo === "texto" && !$("texto").value.trim()) return msg($("msgForm"), "Escreva a mensagem.", "erro");
+  if (tipo === "montado" && !lay.elementos.length) return msg($("msgForm"), "A tela está vazia. Adicione uma imagem ou texto.", "erro");
+  if (tipo === "montado" && lay.elementos.some(e => e.t === "img" && !e.path && !e._file))
+    return msg($("msgForm"), "Tem imagem sem arquivo na tela: clique nela e escolha a imagem (ou exclua).", "erro");
 
   $("btnSalvar").disabled = true;
   try {
-    let caminho = editando?.imagem_path || null;
-    let caminhoAntigo = null;
+    let caminho = tipo === "imagem" ? (editando?.imagem_path || null) : null;
+    if (tipo === "imagem" && arquivoNovo) { msg($("msgForm"), "Enviando imagem..."); caminho = await subir(arquivoNovo); }
 
-    if (tipo === "imagem" && arquivoNovo) {
-      msg($("msgForm"), "Enviando imagem...");
-      const { blob, ext, tipo: mime } = await prepararImagem(arquivoNovo);
-      const novo = `${hoje()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await sb.storage.from(cfg.bucket).upload(novo, blob, { contentType: mime, cacheControl: "31536000" });
-      if (error) throw error;
-      caminhoAntigo = caminho; caminho = novo;
+    let layoutFinal = null;
+    if (tipo === "montado") {
+      for (const e of lay.elementos) {
+        if (e.t === "img" && e._file) { msg($("msgForm"), "Enviando imagens..."); e.path = await subir(e._file); delete e._file; }
+      }
+      layoutFinal = JSON.parse(JSON.stringify(lay, (k, v) => k.startsWith("_") ? undefined : v));
     }
-    if (tipo === "texto" && caminho) { caminhoAntigo = caminho; caminho = null; }
 
     const dados = {
       titulo, tipo,
       imagem_path: tipo === "imagem" ? caminho : null,
       texto: tipo === "texto" ? $("texto").value.trim() : null,
-      cor: corSel,
+      cor: tipo === "montado" ? lay.bg : corSel,
+      layout: layoutFinal,
       duracao_seg: Math.min(300, Math.max(3, +$("duracao").value || 12)),
       data_inicio: inicio, data_fim: fim,
       ordem: +$("ordem").value || 0
@@ -356,7 +427,11 @@ $("form").addEventListener("submit", async e => {
     else r = await sb.from("tv_informativos").insert({ ...dados, ativo: true, criado_por: $("usuario").textContent });
     if (r.error) throw r.error;
 
-    if (caminhoAntigo) await sb.storage.from(cfg.bucket).remove([caminhoAntigo]);
+    // apaga do armazenamento as imagens que deixaram de ser usadas
+    const antes = editando ? [editando.imagem_path, ...TVRender.imagens(editando.layout)].filter(Boolean) : [];
+    const depois = [caminho, ...TVRender.imagens(layoutFinal)].filter(Boolean);
+    const lixo = antes.filter(x => !depois.includes(x));
+    if (lixo.length) await sb.storage.from(cfg.bucket).remove(lixo);
 
     const st = status({ ...dados, ativo: editando ? editando.ativo : true });
     limparForm();
@@ -372,6 +447,7 @@ $("form").addEventListener("submit", async e => {
 
 function limparForm() {
   editando = null; arquivoNovo = null;
+  lay = novoLayout(); sel = null;
   $("form").reset();
   document.querySelector("input[name=tipo][value=imagem]").checked = true;
   document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
@@ -389,6 +465,7 @@ $("btnCancelar").onclick = () => { limparForm(); msg($("msgForm"), ""); };
 function editar(it) {
   limparForm();
   editando = it;
+  if (it.tipo === "montado") lay = JSON.parse(JSON.stringify(it.layout || novoLayout()));
   document.querySelector(`input[name=tipo][value=${it.tipo}]`).checked = true;
   document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
   $("titulo").value = it.titulo;
@@ -431,7 +508,11 @@ function desenharLista() {
     const linha = document.createElement("div"); linha.className = "item";
 
     const mini = document.createElement("div"); mini.className = "mini";
-    if (it.tipo === "imagem" && it.imagem_path) {
+    if (it.tipo === "montado") {
+      const cx = document.createElement("div"); cx.style.cssText = "position:absolute;inset:0";
+      TVRender.montar(cx, it.layout, urlImg); mini.appendChild(cx);
+      requestAnimationFrame(() => TVRender.fonte(cx));
+    } else if (it.tipo === "imagem" && it.imagem_path) {
       const i = document.createElement("img"); i.src = urlImg(it.imagem_path); i.loading = "lazy"; mini.appendChild(i);
     } else {
       mini.style.background = it.cor; const t = document.createElement("div"); t.className = "t"; t.textContent = it.titulo; mini.appendChild(t);
@@ -467,10 +548,263 @@ async function excluir(it) {
   if (!confirm(`Excluir "${it.titulo}"? Ele sai da TV na hora.`)) return;
   const { error } = await sb.from("tv_informativos").delete().eq("id", it.id);
   if (error) return alert("Erro: " + error.message);
-  if (it.imagem_path) await sb.storage.from(cfg.bucket).remove([it.imagem_path]);
+  const arquivos = [it.imagem_path, ...TVRender.imagens(it.layout)].filter(Boolean);
+  if (arquivos.length) await sb.storage.from(cfg.bucket).remove(arquivos);
   if (editando?.id === it.id) limparForm();
   carregar();
 }
+
+/* ---------- MONTAR TELA (editor) ---------- */
+const novoLayout = () => ({ bg: CORES[0], elementos: [] });
+const limita = (v, a, b) => Math.min(b, Math.max(a, v));
+const meio = v => Math.round(v * 2) / 2;
+
+const eImg = (x, y, w, h, fit = "cover") => ({ t: "img", x, y, w, h, fit, raio: 0 });
+const eTit = (x, y, w, h, t, alinha = "left") => ({ t: "txt", papel: "titulo", texto: t || "Título do aviso", x, y, w, h, tam: 7, negrito: true, cor: "#ffffff", alinha });
+const eTxt = (x, y, w, h, alinha = "left") => ({ t: "txt", papel: "texto", texto: "Escreva aqui a mensagem do informativo.", x, y, w, h, tam: 3.6, cor: "#ffffff", alinha, valinha: "flex-start" });
+const eSelo = (x, y, w, t) => ({ t: "txt", papel: "selo", texto: t, x, y, w, h: 7, tam: 2.8, negrito: true, cor: "#ffffff", fundo: "rgba(0,0,0,0.3)", alinha: "center" });
+
+const MODELOS = {
+  "Imagem à esquerda": t => [eImg(3, 6, 52, 88), eSelo(59, 12, 26, "COMUNICADO"), eTit(59, 22, 38, 34, t), eTxt(59, 58, 38, 34)],
+  "Imagem à direita": t => [eImg(45, 6, 52, 88), eSelo(4, 12, 26, "COMUNICADO"), eTit(4, 22, 38, 34, t), eTxt(4, 58, 38, 34)],
+  "Imagem de fundo": t => [eImg(0, 0, 100, 100), { t: "txt", texto: "", x: 0, y: 60, w: 100, h: 40, fundo: "rgba(0,0,0,0.55)" },
+    { ...eTit(5, 63, 90, 17, t), tam: 6.5 }, { ...eTxt(5, 81, 90, 16), tam: 3.4 }],
+  "Imagem em cima": t => [eImg(20, 4, 60, 56, "contain"), { ...eTit(5, 62, 90, 16, t, "center"), tam: 6.5 }, { ...eTxt(10, 79, 80, 18, "center"), tam: 3.4 }],
+  "Título grande": t => [eSelo(40, 16, 20, "AVISO"), { ...eTit(6, 27, 88, 30, t, "center"), tam: 10 }, { ...eTxt(12, 60, 76, 28, "center"), tam: 4.2 }]
+};
+
+// miniaturas dos modelos
+Object.keys(MODELOS).forEach(nome => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "modelo";
+  const cx = document.createElement("div"); cx.className = "mini-cx";
+  TVRender.montar(cx, { bg: CORES[0], elementos: MODELOS[nome]("Título") }, urlImg, { editor: true });
+  b.append(cx, document.createTextNode(nome));
+  b.onclick = () => aplicarModelo(nome);
+  $("modelos").appendChild(b);
+});
+
+function aplicarModelo(nome, semPerguntar) {
+  const imgs = lay.elementos.filter(e => e.t === "img" && (e.path || e._file));
+  const textos = {};
+  lay.elementos.forEach(e => { if (e.t === "txt" && e.papel && e.texto && !textos[e.papel]) textos[e.papel] = e.texto; });
+  if (!semPerguntar && lay.elementos.length && !confirm("Trocar o modelo? As imagens e textos que você já colocou serão reaproveitados.")) return;
+  const novos = MODELOS[nome]($("titulo").value.trim());
+  let k = 0;
+  novos.forEach(e => {
+    if (e.t === "img" && imgs[k]) { const a = imgs[k++]; e.path = a.path; e._file = a._file; e._src = a._src; }
+    if (e.t === "txt" && e.papel && textos[e.papel]) e.texto = textos[e.papel];
+  });
+  lay.elementos = novos; sel = null;
+  desenharEditor();
+}
+
+function prepararNo(no, i) {
+  no.dataset.i = i;
+  if (i === sel) no.classList.add("sel");
+  no.addEventListener("pointerdown", ev => arrastar(ev, i, "mover"));
+  no.addEventListener("dblclick", () => {
+    if (lay.elementos[i].t === "img") escolherImagem(i);
+    else $("pTexto") && $("pTexto").focus();
+  });
+  const a = document.createElement("div");
+  a.className = "alca";
+  a.addEventListener("pointerdown", ev => arrastar(ev, i, "tamanho"));
+  no.appendChild(a);
+}
+
+function desenharEditor() {
+  const ed = $("editor");
+  TVRender.montar(ed, lay, urlImg, { editor: true });
+  TVRender.fonte(ed);
+  ed.querySelectorAll(".tv-el").forEach(no => prepararNo(no, +no.dataset.i));
+  marcarCorFundo();
+  painel();
+}
+
+function atualizarNo(i) {
+  const ed = $("editor");
+  const velho = ed.querySelector(`.tv-el[data-i="${i}"]`);
+  const novo = TVRender.elemento(lay.elementos[i], urlImg, { editor: true });
+  if (!velho || !novo) return desenharEditor();
+  prepararNo(novo, i);
+  velho.replaceWith(novo);
+}
+
+function marcarSel() {
+  document.querySelectorAll("#editor .tv-el").forEach(d => d.classList.toggle("sel", +d.dataset.i === sel));
+}
+
+$("editor").addEventListener("pointerdown", ev => {
+  if (ev.target === $("editor")) { sel = null; marcarSel(); painel(); }
+});
+
+function arrastar(ev, i, modo) {
+  ev.preventDefault(); ev.stopPropagation();
+  if (sel !== i) { sel = i; marcarSel(); painel(); }
+  const ed = $("editor"), r = ed.getBoundingClientRect(), e = lay.elementos[i];
+  const ini = { x: ev.clientX, y: ev.clientY, ex: e.x, ey: e.y, ew: e.w, eh: e.h };
+  const no = ed.querySelector(`.tv-el[data-i="${i}"]`);
+  const mover = m => {
+    const dx = (m.clientX - ini.x) / r.width * 100, dy = (m.clientY - ini.y) / r.height * 100;
+    if (modo === "mover") { e.x = meio(limita(ini.ex + dx, 0, 100 - e.w)); e.y = meio(limita(ini.ey + dy, 0, 100 - e.h)); }
+    else { e.w = meio(limita(ini.ew + dx, 3, 100 - e.x)); e.h = meio(limita(ini.eh + dy, 3, 100 - e.y)); }
+    Object.assign(no.style, { left: e.x + "%", top: e.y + "%", width: e.w + "%", height: e.h + "%" });
+  };
+  const soltar = () => { removeEventListener("pointermove", mover); removeEventListener("pointerup", soltar); };
+  addEventListener("pointermove", mover);
+  addEventListener("pointerup", soltar);
+}
+
+/* painel de propriedades */
+const FUNDOS = [["", "Nenhuma"], ["rgba(0,0,0,0.35)", "Escura transparente"], ["rgba(255,255,255,0.2)", "Clara transparente"],
+  ["#ffffff", "Branca"], ["#111111", "Preta"], ["#15803d", "Verde"], ["#facc15", "Amarela"], ["#dc2626", "Vermelha"]];
+
+function painel() {
+  const p = $("props");
+  p.innerHTML = "";
+  const e = lay.elementos[sel];
+  if (sel === null || !e) {
+    p.innerHTML = `<h3>Como usar</h3><div class="dica">
+      • Clique num item da tela para editar<br>• Arraste para mover<br>• Puxe o quadradinho verde para mudar o tamanho<br>
+      • Duplo clique na imagem para trocar<br>• Setas do teclado movem · Delete apaga<br><br>
+      Use <b>+ Imagem</b> e <b>+ Texto</b> para colocar mais coisas.</div>`;
+    return;
+  }
+
+  if (e.t === "txt") {
+    p.innerHTML = `<h3>📝 Texto</h3>
+      <label>Texto</label><textarea id="pTexto" maxlength="400"></textarea>
+      <label>Tamanho da letra</label><input type="range" id="pTam" min="1.5" max="20" step="0.5">
+      <div class="linha2">
+        <div><label>Cor da letra</label><input type="color" id="pCor"></div>
+        <div><label>Estilo</label><div class="seg" id="pNeg"><button type="button" data-v="0">Normal</button><button type="button" data-v="1"><b>Negrito</b></button></div></div>
+      </div>
+      <label>Alinhamento</label>
+      <div class="seg" id="pAlinha"><button type="button" data-v="left">Esquerda</button><button type="button" data-v="center">Centro</button><button type="button" data-v="right">Direita</button></div>
+      <label>Posição na caixa</label>
+      <div class="seg" id="pVal"><button type="button" data-v="flex-start">Topo</button><button type="button" data-v="center">Meio</button><button type="button" data-v="flex-end">Base</button></div>
+      <label>Caixa atrás do texto</label>
+      <select id="pFundo">${FUNDOS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select>`;
+    $("pTexto").value = e.texto || "";
+    $("pTam").value = e.tam || 5;
+    $("pCor").value = e.cor || "#ffffff";
+    $("pFundo").value = FUNDOS.some(f => f[0] === (e.fundo || "")) ? (e.fundo || "") : "";
+    $("pTexto").oninput = () => { e.texto = $("pTexto").value; atualizarNo(sel); };
+    $("pTam").oninput = () => { e.tam = +$("pTam").value; atualizarNo(sel); };
+    $("pCor").oninput = () => { e.cor = $("pCor").value; atualizarNo(sel); };
+    $("pFundo").onchange = () => { e.fundo = $("pFundo").value || null; atualizarNo(sel); };
+    segmento("pNeg", e.negrito ? "1" : "0", v => { e.negrito = v === "1"; });
+    segmento("pAlinha", e.alinha || "left", v => { e.alinha = v; });
+    segmento("pVal", e.valinha || "center", v => { e.valinha = v; });
+  } else {
+    p.innerHTML = `<h3>🖼️ Imagem</h3>
+      <div class="acoes" style="margin-top:8px"><button type="button" class="btn primario peq" id="pTrocar" style="width:100%">${(e.path || e._file) ? "Trocar imagem" : "Escolher imagem"}</button></div>
+      <label>Encaixe</label>
+      <div class="seg" id="pFit"><button type="button" data-v="cover">Preencher (corta)</button><button type="button" data-v="contain">Mostrar inteira</button></div>
+      <label>Cantos arredondados</label><input type="range" id="pRaio" min="0" max="10" step="0.5">`;
+    $("pTrocar").onclick = () => escolherImagem(sel);
+    $("pRaio").value = e.raio || 0;
+    $("pRaio").oninput = () => { e.raio = +$("pRaio").value; atualizarNo(sel); };
+    segmento("pFit", e.fit || "cover", v => { e.fit = v; });
+  }
+
+  p.insertAdjacentHTML("beforeend", `<div class="acoes-el">
+      <button type="button" class="btn peq" id="pFrente">⬆ Para frente</button>
+      <button type="button" class="btn peq" id="pTras">⬇ Para trás</button>
+      <button type="button" class="btn peq" id="pDup">⧉ Duplicar</button>
+      <button type="button" class="btn peq perigo" id="pDel">🗑 Excluir</button></div>`);
+  $("pFrente").onclick = () => trocarCamada(+1);
+  $("pTras").onclick = () => trocarCamada(-1);
+  $("pDup").onclick = () => {
+    const c = { ...lay.elementos[sel], x: limita(e.x + 3, 0, 100 - e.w), y: limita(e.y + 3, 0, 100 - e.h) };
+    lay.elementos.push(c); sel = lay.elementos.length - 1; desenharEditor();
+  };
+  $("pDel").onclick = excluirSel;
+}
+
+function segmento(id, atual, aoMudar) {
+  const box = $(id);
+  box.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("sel", b.dataset.v === atual);
+    b.onclick = () => {
+      box.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+      aoMudar(b.dataset.v); atualizarNo(sel);
+    };
+  });
+}
+
+function trocarCamada(d) {
+  const j = sel + d;
+  if (j < 0 || j >= lay.elementos.length) return;
+  [lay.elementos[sel], lay.elementos[j]] = [lay.elementos[j], lay.elementos[sel]];
+  sel = j; desenharEditor();
+}
+
+function excluirSel() {
+  if (sel === null) return;
+  lay.elementos.splice(sel, 1); sel = null; desenharEditor();
+}
+
+/* adicionar */
+let alvoImagem = null;   // índice do elemento ou "novo"
+function escolherImagem(i) { alvoImagem = i; $("arqEl").value = ""; $("arqEl").click(); }
+$("addImg").onclick = () => escolherImagem("novo");
+$("addTxt").onclick = () => {
+  lay.elementos.push({ t: "txt", texto: "Novo texto", x: 30, y: 42, w: 40, h: 14, tam: 5, cor: "#ffffff", alinha: "center", negrito: true });
+  sel = lay.elementos.length - 1; desenharEditor();
+  $("pTexto").select();
+};
+
+$("arqEl").addEventListener("change", () => {
+  const f = $("arqEl").files[0];
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) return msg($("msgForm"), "Imagem muito grande (máx. 15 MB).", "erro");
+  const src = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    if (alvoImagem === "novo") {
+      let w = 40, h = 40 * (im.height / im.width) * (16 / 9);
+      if (h > 80) { w = w * 80 / h; h = 80; }
+      lay.elementos.push({ ...eImg(meio((100 - w) / 2), meio((100 - h) / 2), meio(w), meio(h)), _file: f, _src: src });
+      sel = lay.elementos.length - 1;
+    } else {
+      const e = lay.elementos[alvoImagem];
+      e._file = f; e._src = src; sel = alvoImagem;
+    }
+    desenharEditor();
+  };
+  im.src = src;
+});
+
+/* cor de fundo da tela */
+[...CORES, "#ffffff"].forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.style.background = c; b.dataset.cor = c;
+  b.onclick = () => { lay.bg = c; $("editor").style.background = c; marcarCorFundo(); };
+  $("coresFundo").appendChild(b);
+});
+$("corFundoLivre").oninput = () => { lay.bg = $("corFundoLivre").value; $("editor").style.background = lay.bg; marcarCorFundo(); };
+function marcarCorFundo() {
+  document.querySelectorAll("#coresFundo button").forEach(b => b.classList.toggle("sel", b.dataset.cor === lay.bg));
+  if (/^#[0-9a-f]{6}$/i.test(lay.bg)) $("corFundoLivre").value = lay.bg;
+}
+
+/* teclado */
+document.addEventListener("keydown", ev => {
+  if (tipoAtual() !== "montado" || sel === null) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const e = lay.elementos[sel]; if (!e) return;
+  const passo = ev.shiftKey ? 2 : 0.5;
+  const mov = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] }[ev.key];
+  if (mov) {
+    ev.preventDefault();
+    e.x = limita(e.x + mov[0], 0, 100 - e.w); e.y = limita(e.y + mov[1], 0, 100 - e.h);
+    atualizarNo(sel);
+  } else if (ev.key === "Delete") { ev.preventDefault(); excluirSel(); }
+});
+
+addEventListener("resize", () => { if (tipoAtual() === "montado") TVRender.fonte($("editor")); });
 
 /* ---------- INÍCIO ---------- */
 limparForm();
