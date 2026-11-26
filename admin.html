@@ -78,6 +78,8 @@
   .tela-tv { aspect-ratio:16/9; background:#0b0f0e; border:5px solid #1c1c1c; border-radius:6px; color:#fff; padding:6px 8px; cursor:pointer;
     box-shadow:0 6px 14px rgba(0,0,0,.35); overflow:hidden; font-size:11px; position:relative; }
   .tela-tv:hover { outline:2px solid #22c55e; }
+  .tela-tv.alvo { outline:3px dashed #facc15; }
+  .tela-tv[draggable=true], .chip-tv[draggable=true] { cursor:grab; }
   .tela-tv b { color:#86efac; font-size:12px; }
   .tela-tv .cod { position:absolute; right:6px; top:5px; font-weight:800; font-size:12px; letter-spacing:.05em; }
   .tela-tv .cod.on::before { content:"● "; color:#22c55e; } .tela-tv .cod.off::before { content:"● "; color:#ef4444; }
@@ -202,7 +204,7 @@
           <button type="button" class="btn peq" id="btnNovoBloco2">+ Novo bloco</button>
           <button type="button" class="btn peq" id="btnParede">↻</button>
         </span></h2>
-      <div class="ajuda">1) Em cada TV, abra <b id="linkBase"></b> — aparece um código. 2) Clique em <b>Identificar TVs</b>: cada TV mostra o código dela. 3) Embaixo de cada TV desenhada, escolha o código que apareceu nela. Clique numa TV desenhada para ver/colocar o conteúdo dela.</div>
+      <div class="ajuda">1) Em cada TV, abra <b id="linkBase"></b> — aparece um código. 2) Clique em <b>Identificar TVs</b>: cada TV mostra o código dela. 3) Embaixo de cada TV desenhada, escolha o código que apareceu nela — ou <b>arraste uma TV desenhada para cima de outra</b> para trocar de lugar. Clique numa TV desenhada para ver/colocar o conteúdo dela.</div>
       <div class="msg" id="msgParede"></div>
       <div class="muro" id="muro"></div>
       <div class="semlugar" id="semLugar"></div>
@@ -577,6 +579,11 @@ function desenharMuro() {
       if (meus.length > 4) conts.insertAdjacentHTML("beforeend", `<div>+ ${meus.length - 4}</div>`);
       tv.appendChild(conts);
       tv.onclick = () => focarTV(b.id, n);
+      // arrastar uma TV para cima de outra = troca de lugar
+      if (t) { tv.draggable = true; tv.ondragstart = ev => ev.dataTransfer.setData("text/plain", t.codigo); }
+      tv.ondragover = ev => { ev.preventDefault(); tv.classList.add("alvo"); };
+      tv.ondragleave = () => tv.classList.remove("alvo");
+      tv.ondrop = ev => { ev.preventDefault(); tv.classList.remove("alvo"); mover(ev.dataTransfer.getData("text/plain"), b.id, n); };
 
       const sel = document.createElement("select");
       sel.innerHTML = `<option value="">— escolha o código —</option>` + telas.map(x => {
@@ -602,6 +609,8 @@ function desenharMuro() {
   if (soltas.length) box.insertAdjacentHTML("beforeend", `<b style="font-size:13px">TVs sem lugar:</b>`);
   soltas.forEach(t => {
     const c = document.createElement("span"); c.className = "chip-tv";
+    c.draggable = true; c.title = "Arraste para uma TV desenhada";
+    c.ondragstart = ev => ev.dataTransfer.setData("text/plain", t.codigo);
     c.innerHTML = `<span class="bola ${ligada(t) ? "on" : ""}"></span>${t.codigo}`;
     const x = document.createElement("button"); x.type = "button"; x.title = "Remover"; x.textContent = "✕";
     x.onclick = async () => { if (!confirm(`Remover a TV ${t.codigo}? Se ela estiver ligada, vai ganhar um código novo.`)) return; await sb.from("tv_telas").delete().eq("id", t.id); carregarParede(); };
@@ -618,6 +627,21 @@ async function atribuir(blocoId, n, codigo) {
     if (r.error) return alert("Erro: " + r.error.message);
   }
   msg($("msgParede"), codigo ? `✔ ${codigo} agora é a TV ${n}. Em até 5 s ela muda.` : "✔ Posição liberada.", "ok");
+  carregarParede();
+}
+
+// coloca a TV "codigo" na posição (blocoId, n); se já tiver outra lá, as duas trocam de lugar
+async function mover(codigo, blocoId, n) {
+  const a = telas.find(x => x.codigo === codigo);
+  if (!a || (a.bloco_id === blocoId && a.posicao === n)) return;
+  const b = telas.find(x => x.bloco_id === blocoId && x.posicao === n);
+  const de = { bloco_id: a.bloco_id, posicao: a.posicao };
+  const up = (id, d) => sb.from("tv_telas").update(d).eq("id", id);
+  let r = await up(a.id, { bloco_id: null, posicao: null });
+  if (!r.error && b) r = await up(b.id, de.bloco_id && de.posicao ? de : { bloco_id: null, posicao: null });
+  if (!r.error) r = await up(a.id, { bloco_id: blocoId, posicao: n });
+  if (r.error) return alert("Erro: " + r.error.message);
+  msg($("msgParede"), b ? `✔ ${a.codigo} e ${b.codigo} trocaram de lugar. Em até 5 s as TVs mudam.` : `✔ ${a.codigo} agora é a TV ${n}.`, "ok");
   carregarParede();
 }
 
