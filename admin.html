@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informativos – Cadastro</title>
+<style>
+  :root { --verde:#15803d; --verde2:#22c55e; --borda:#e3e8e5; --fundo:#f4f6f5; --texto:#16201b; --cinza:#6b7771; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; background:var(--fundo); color:var(--texto); font-size:14px; }
+  button,input,select,textarea { font:inherit; }
+  .esconde { display:none !important; }
+
+  /* Login */
+  #telaLogin { min-height:100vh; display:grid; place-items:center; padding:20px; }
+  .cartao { background:#fff; border:1px solid var(--borda); border-radius:14px; padding:28px; width:100%; max-width:380px;
+    box-shadow:0 8px 30px rgba(0,0,0,.05); }
+  .cartao h1 { font-size:20px; margin-bottom:4px; }
+  .cartao p.sub { color:var(--cinza); margin-bottom:20px; }
+
+  label { display:block; font-weight:600; font-size:12.5px; margin:12px 0 5px; color:#33413a; }
+  input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea {
+    width:100%; padding:9px 11px; border:1px solid #cfd8d3; border-radius:8px; background:#fff; color:var(--texto); }
+  input:focus,select:focus,textarea:focus { outline:2px solid var(--verde2); outline-offset:-1px; border-color:transparent; }
+  textarea { min-height:90px; resize:vertical; }
+
+  .btn { border:0; border-radius:8px; padding:9px 16px; cursor:pointer; font-weight:600; background:#e9eeeb; color:var(--texto); }
+  .btn:hover { filter:brightness(.96); }
+  .btn.primario { background:var(--verde); color:#fff; }
+  .btn.perigo { background:#fee2e2; color:#b91c1c; }
+  .btn.peq { padding:5px 10px; font-size:12.5px; }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .msg { margin-top:12px; font-size:13px; min-height:18px; }
+  .msg.erro { color:#b91c1c; } .msg.ok { color:var(--verde); }
+
+  /* Topo */
+  .topo { background:#0f1513; color:#fff; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .topo b { font-size:16px; letter-spacing:.04em; }
+  .topo .dir { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .topo a { color:#86efac; text-decoration:none; font-weight:600; }
+  .topo .btn { background:#26302c; color:#fff; }
+
+  .grade { display:grid; grid-template-columns:420px 1fr; gap:20px; padding:20px 24px; max-width:1400px; margin:0 auto; }
+  @media (max-width:950px) { .grade { grid-template-columns:1fr; } }
+  .painel { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:18px; }
+  .painel h2 { font-size:16px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+
+  .tipos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .tipos label { margin:0; border:1px solid #cfd8d3; border-radius:8px; padding:10px; text-align:center; cursor:pointer; font-weight:600; }
+  .tipos input { display:none; }
+  .tipos input:checked + span { color:var(--verde); }
+  .tipos label:has(input:checked) { border-color:var(--verde); background:#f0fdf4; }
+
+  .linha2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .atalhos { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .atalhos button { font-size:12px; padding:4px 9px; border-radius:99px; border:1px solid #cfd8d3; background:#fff; cursor:pointer; }
+  .cores { display:flex; gap:6px; margin-top:4px; }
+  .cores button { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #cfd8d3; cursor:pointer; }
+  .cores button.sel { box-shadow:0 0 0 2px var(--texto); }
+
+  .arquivo { border:2px dashed #cfd8d3; border-radius:10px; padding:16px; text-align:center; color:var(--cinza); cursor:pointer; }
+  .arquivo:hover { border-color:var(--verde2); }
+
+  /* Prévia 16:9 */
+  .previa { margin-top:14px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; position:relative; color:#fff; }
+  .previa .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center; filter:blur(18px) brightness(.4); }
+  .previa img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .previa .txt { position:absolute; inset:0; padding:6% 8%; display:flex; flex-direction:column; justify-content:center; }
+  .previa .txt h3 { font-size:22px; line-height:1.1; margin-bottom:8px; }
+  .previa .txt p { font-size:12px; white-space:pre-wrap; opacity:.95; }
+  .previa .vazio { position:absolute; inset:0; display:grid; place-items:center; color:#777; font-size:13px; }
+  .rotulo-previa { font-size:12px; color:var(--cinza); margin-top:14px; }
+
+  .acoes { display:flex; gap:8px; margin-top:16px; }
+
+  /* Lista */
+  .filtros { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; }
+  .filtros button { border:1px solid #cfd8d3; background:#fff; border-radius:99px; padding:5px 12px; cursor:pointer; font-size:12.5px; }
+  .filtros button.sel { background:var(--texto); color:#fff; border-color:var(--texto); }
+  .item { display:grid; grid-template-columns:150px 1fr auto; gap:14px; align-items:center; padding:12px 0; border-top:1px solid var(--borda); }
+  .mini { aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; position:relative; color:#fff; }
+  .mini img { width:100%; height:100%; object-fit:contain; }
+  .mini .t { position:absolute; inset:0; padding:8px; font-size:11px; font-weight:700; display:flex; align-items:center; }
+  .item h4 { font-size:14.5px; margin-bottom:4px; }
+  .item .meta { color:var(--cinza); font-size:12.5px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .selo { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; }
+  .selo.noar { background:#dcfce7; color:#166534; }
+  .selo.agendado { background:#dbeafe; color:#1e40af; }
+  .selo.vencido { background:#f1f5f9; color:#64748b; }
+  .selo.pausado { background:#fef3c7; color:#92400e; }
+  .item .botoes { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .vazio-lista { color:var(--cinza); padding:30px 0; text-align:center; }
+  @media (max-width:600px) { .item { grid-template-columns:100px 1fr; } .item .botoes { grid-column:1/-1; justify-content:flex-start; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="telaLogin">
+  <form class="cartao" id="formLogin">
+    <h1>Informativos da TV</h1>
+    <p class="sub">Entre para cadastrar os informativos.</p>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" required autocomplete="username">
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" required autocomplete="current-password">
+    <div class="acoes"><button class="btn primario" id="btnEntrar" type="submit" style="width:100%">Entrar</button></div>
+    <div class="msg" id="msgLogin"></div>
+  </form>
+</section>
+
+<!-- SISTEMA -->
+<section id="telaSistema" class="esconde">
+  <div class="topo">
+    <b>📺 Informativos da TV</b>
+    <div class="dir">
+      <span id="usuario"></span>
+      <a href="index.html" target="_blank">Abrir tela da TV ↗</a>
+      <button class="btn peq" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="grade">
+    <!-- FORMULÁRIO -->
+    <form class="painel" id="form">
+      <h2><span id="tituloForm">Novo informativo</span>
+        <button type="button" class="btn peq esconde" id="btnCancelar">Cancelar edição</button></h2>
+
+      <label>Tipo</label>
+      <div class="tipos">
+        <label><input type="radio" name="tipo" value="imagem" checked><span>🖼️ Imagem / arte</span></label>
+        <label><input type="radio" name="tipo" value="texto"><span>📝 Só texto</span></label>
+      </div>
+
+      <label for="titulo">Título</label>
+      <input type="text" id="titulo" required maxlength="120" placeholder="Ex.: Campanha Novembro Azul">
+
+      <div id="blocoImagem">
+        <label>Imagem (JPG, PNG, WEBP ou GIF)</label>
+        <div class="arquivo" id="caixaArquivo">Clique aqui para escolher a imagem<br><small>Ideal: horizontal 1920×1080</small></div>
+        <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
+
+      <div id="blocoTexto" class="esconde">
+        <label for="texto">Mensagem</label>
+        <textarea id="texto" maxlength="600" placeholder="Escreva o aviso que vai aparecer na TV"></textarea>
+        <label>Cor de fundo</label>
+        <div class="cores" id="cores"></div>
+      </div>
+
+      <div class="linha2">
+        <div><label for="inicio">Começa em</label><input type="date" id="inicio" required></div>
+        <div><label for="fim">Sai da TV depois de</label><input type="date" id="fim" required></div>
+      </div>
+      <div class="atalhos">
+        <span style="font-size:12px;color:var(--cinza);align-self:center">Duração:</span>
+        <button type="button" data-dias="0">Só hoje</button>
+        <button type="button" data-dias="6">1 semana</button>
+        <button type="button" data-dias="14">15 dias</button>
+        <button type="button" data-dias="29">1 mês</button>
+      </div>
+
+      <div class="linha2">
+        <div><label for="duracao">Segundos na tela</label><input type="number" id="duracao" min="3" max="300" value="12"></div>
+        <div><label for="ordem">Ordem na fila</label><input type="number" id="ordem" value="0"></div>
+      </div>
+
+      <div class="rotulo-previa">Prévia na TV</div>
+      <div class="previa" id="previa"><div class="vazio">Escolha uma imagem ou escreva o texto</div></div>
+
+      <div class="acoes">
+        <button class="btn primario" id="btnSalvar" type="submit">Publicar na TV</button>
+      </div>
+      <div class="msg" id="msgForm"></div>
+    </form>
+
+    <!-- LISTA -->
+    <div class="painel">
+      <h2>Informativos cadastrados <button class="btn peq" id="btnAtualizar" type="button">↻ Atualizar</button></h2>
+      <div class="filtros" id="filtros">
+        <button data-f="todos" class="sel">Todos</button>
+        <button data-f="noar">No ar</button>
+        <button data-f="agendado">Agendados</button>
+        <button data-f="pausado">Pausados</button>
+        <button data-f="vencido">Vencidos</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const cfg = window.TV_CONFIG;
+const sb = supabase.createClient(cfg.url, cfg.key);
+const $ = id => document.getElementById(id);
+
+const CORES = ["#0b5d3b", "#1e3a8a", "#7c2d12", "#991b1b", "#6b21a8", "#0f766e", "#1f2937", "#b45309"];
+let itens = [], filtro = "todos", editando = null, arquivoNovo = null, corSel = CORES[0];
+
+const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
+const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: cfg.fuso }).format(new Date());
+const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const br = iso => iso.split("-").reverse().slice(0, 2).join("/");
+
+function status(it) {
+  const h = hoje();
+  if (!it.ativo) return "pausado";
+  if (it.data_fim < h) return "vencido";
+  if (it.data_inicio > h) return "agendado";
+  return "noar";
+}
+const NOMES = { noar: "No ar", agendado: "Agendado", pausado: "Pausado", vencido: "Vencido" };
+
+function msg(el, texto, tipo = "") { el.textContent = texto; el.className = "msg " + tipo; }
+
+/* ---------- LOGIN ---------- */
+$("formLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("btnEntrar").disabled = true; msg($("msgLogin"), "Entrando...");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  $("btnEntrar").disabled = false;
+  if (error) return msg($("msgLogin"), "E-mail ou senha incorretos.", "erro");
+  await entrar();
+});
+
+async function entrar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data: admin } = await sb.rpc("tv_is_admin");
+  if (!admin) {
+    await sb.auth.signOut();
+    $("telaLogin").classList.remove("esconde"); $("telaSistema").classList.add("esconde");
+    return msg($("msgLogin"), "Seu usuário não tem permissão para cadastrar informativos.", "erro");
+  }
+  $("usuario").textContent = session.user.email;
+  $("telaLogin").classList.add("esconde");
+  $("telaSistema").classList.remove("esconde");
+  limparForm();
+  carregar();
+}
+
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+/* ---------- FORMULÁRIO ---------- */
+const tipoAtual = () => document.querySelector("input[name=tipo]:checked").value;
+
+document.querySelectorAll("input[name=tipo]").forEach(r => r.addEventListener("change", () => {
+  const img = tipoAtual() === "imagem";
+  $("blocoImagem").classList.toggle("esconde", !img);
+  $("blocoTexto").classList.toggle("esconde", img);
+  if (!img) $("duracao").value = Math.max(+$("duracao").value || 0, 15);
+  previa();
+}));
+
+CORES.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.style.background = c; b.dataset.cor = c;
+  b.onclick = () => { corSel = c; marcarCor(); previa(); };
+  $("cores").appendChild(b);
+});
+function marcarCor() { document.querySelectorAll("#cores button").forEach(b => b.classList.toggle("sel", b.dataset.cor === corSel)); }
+
+document.querySelectorAll(".atalhos button").forEach(b => b.onclick = () => {
+  if (!$("inicio").value) $("inicio").value = hoje();
+  $("fim").value = somaDias($("inicio").value, +b.dataset.dias);
+});
+
+$("caixaArquivo").onclick = () => $("arquivo").click();
+$("arquivo").addEventListener("change", () => {
+  const f = $("arquivo").files[0];
+  if (!f) return;
+  if (f.size > 15 * 1024 * 1024) { msg($("msgForm"), "Imagem muito grande (máx. 15 MB).", "erro"); return; }
+  arquivoNovo = f;
+  $("caixaArquivo").textContent = "✔ " + f.name + " (clique para trocar)";
+  if (!$("titulo").value) $("titulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  previa();
+});
+["titulo", "texto"].forEach(id => $(id).addEventListener("input", previa));
+
+function previa() {
+  const box = $("previa");
+  box.innerHTML = "";
+  if (tipoAtual() === "imagem") {
+    let src = null;
+    if (arquivoNovo) src = URL.createObjectURL(arquivoNovo);
+    else if (editando?.imagem_path) src = urlImg(editando.imagem_path);
+    if (!src) { box.innerHTML = '<div class="vazio">Escolha uma imagem</div>'; return; }
+    const f = document.createElement("div"); f.className = "fundo"; f.style.backgroundImage = `url("${src}")`;
+    const i = document.createElement("img"); i.src = src;
+    box.append(f, i);
+  } else {
+    box.style.background = corSel;
+    const t = document.createElement("div"); t.className = "txt";
+    const h = document.createElement("h3"); h.textContent = $("titulo").value || "Título do aviso";
+    const p = document.createElement("p"); p.textContent = $("texto").value || "Sua mensagem aparece aqui.";
+    t.append(h, p); box.appendChild(t);
+  }
+  if (tipoAtual() === "imagem") box.style.background = "#000";
+}
+
+// Reduz a imagem para no máx. 1920x1080 (fica leve na TV)
+async function prepararImagem(file) {
+  if (file.type === "image/gif") return { blob: file, ext: "gif", tipo: "image/gif" };
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1920 / bmp.width, 1080 / bmp.height);
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  return { blob, ext: "jpg", tipo: "image/jpeg" };
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const tipo = tipoAtual();
+  const titulo = $("titulo").value.trim();
+  const inicio = $("inicio").value, fim = $("fim").value;
+
+  if (!titulo) return msg($("msgForm"), "Coloque um título.", "erro");
+  if (fim < inicio) return msg($("msgForm"), "A data de saída não pode ser antes do início.", "erro");
+  if (tipo === "imagem" && !arquivoNovo && !editando?.imagem_path) return msg($("msgForm"), "Escolha uma imagem.", "erro");
+  if (tipo === "texto" && !$("texto").value.trim()) return msg($("msgForm"), "Escreva a mensagem.", "erro");
+
+  $("btnSalvar").disabled = true;
+  try {
+    let caminho = editando?.imagem_path || null;
+    let caminhoAntigo = null;
+
+    if (tipo === "imagem" && arquivoNovo) {
+      msg($("msgForm"), "Enviando imagem...");
+      const { blob, ext, tipo: mime } = await prepararImagem(arquivoNovo);
+      const novo = `${hoje()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from(cfg.bucket).upload(novo, blob, { contentType: mime, cacheControl: "31536000" });
+      if (error) throw error;
+      caminhoAntigo = caminho; caminho = novo;
+    }
+    if (tipo === "texto" && caminho) { caminhoAntigo = caminho; caminho = null; }
+
+    const dados = {
+      titulo, tipo,
+      imagem_path: tipo === "imagem" ? caminho : null,
+      texto: tipo === "texto" ? $("texto").value.trim() : null,
+      cor: corSel,
+      duracao_seg: Math.min(300, Math.max(3, +$("duracao").value || 12)),
+      data_inicio: inicio, data_fim: fim,
+      ordem: +$("ordem").value || 0
+    };
+
+    msg($("msgForm"), "Salvando...");
+    let r;
+    if (editando) r = await sb.from("tv_informativos").update(dados).eq("id", editando.id);
+    else r = await sb.from("tv_informativos").insert({ ...dados, ativo: true, criado_por: $("usuario").textContent });
+    if (r.error) throw r.error;
+
+    if (caminhoAntigo) await sb.storage.from(cfg.bucket).remove([caminhoAntigo]);
+
+    const st = status({ ...dados, ativo: editando ? editando.ativo : true });
+    limparForm();
+    msg($("msgForm"), st === "noar" ? "✔ Publicado! Já vai aparecer na TV." : `✔ Salvo (${NOMES[st].toLowerCase()}).`, "ok");
+    carregar();
+  } catch (err) {
+    console.error(err);
+    msg($("msgForm"), "Erro ao salvar: " + (err.message || err), "erro");
+  } finally {
+    $("btnSalvar").disabled = false;
+  }
+});
+
+function limparForm() {
+  editando = null; arquivoNovo = null;
+  $("form").reset();
+  document.querySelector("input[name=tipo][value=imagem]").checked = true;
+  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
+  $("duracao").value = 12; $("ordem").value = 0;
+  $("inicio").value = hoje(); $("fim").value = somaDias(hoje(), 6);
+  corSel = CORES[0]; marcarCor();
+  $("caixaArquivo").innerHTML = "Clique aqui para escolher a imagem<br><small>Ideal: horizontal 1920×1080</small>";
+  $("tituloForm").textContent = "Novo informativo";
+  $("btnSalvar").textContent = "Publicar na TV";
+  $("btnCancelar").classList.add("esconde");
+  previa();
+}
+$("btnCancelar").onclick = () => { limparForm(); msg($("msgForm"), ""); };
+
+function editar(it) {
+  limparForm();
+  editando = it;
+  document.querySelector(`input[name=tipo][value=${it.tipo}]`).checked = true;
+  document.querySelector("input[name=tipo]").dispatchEvent(new Event("change"));
+  $("titulo").value = it.titulo;
+  $("texto").value = it.texto || "";
+  corSel = it.cor || CORES[0]; marcarCor();
+  $("inicio").value = it.data_inicio; $("fim").value = it.data_fim;
+  $("duracao").value = it.duracao_seg; $("ordem").value = it.ordem;
+  if (it.imagem_path) $("caixaArquivo").textContent = "Imagem atual mantida (clique para trocar)";
+  $("tituloForm").textContent = "Editando informativo";
+  $("btnSalvar").textContent = "Salvar alterações";
+  $("btnCancelar").classList.remove("esconde");
+  previa();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- LISTA ---------- */
+async function carregar() {
+  const { data, error } = await sb.from("tv_informativos").select("*")
+    .order("ativo", { ascending: false }).order("ordem").order("criado_em", { ascending: false });
+  if (error) { $("lista").innerHTML = `<div class="vazio-lista">Erro ao carregar: ${error.message}</div>`; return; }
+  itens = data;
+  desenharLista();
+}
+$("btnAtualizar").onclick = carregar;
+
+document.querySelectorAll("#filtros button").forEach(b => b.onclick = () => {
+  filtro = b.dataset.f;
+  document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("sel", x === b));
+  desenharLista();
+});
+
+function desenharLista() {
+  const box = $("lista");
+  box.innerHTML = "";
+  const vis = itens.filter(it => filtro === "todos" || status(it) === filtro);
+  if (!vis.length) { box.innerHTML = '<div class="vazio-lista">Nenhum informativo aqui.</div>'; return; }
+
+  vis.forEach(it => {
+    const st = status(it);
+    const linha = document.createElement("div"); linha.className = "item";
+
+    const mini = document.createElement("div"); mini.className = "mini";
+    if (it.tipo === "imagem" && it.imagem_path) {
+      const i = document.createElement("img"); i.src = urlImg(it.imagem_path); i.loading = "lazy"; mini.appendChild(i);
+    } else {
+      mini.style.background = it.cor; const t = document.createElement("div"); t.className = "t"; t.textContent = it.titulo; mini.appendChild(t);
+    }
+
+    const info = document.createElement("div");
+    const h = document.createElement("h4"); h.textContent = it.titulo;
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.innerHTML = `<span class="selo ${st}">${NOMES[st]}</span>
+      <span>📅 ${br(it.data_inicio)} → ${br(it.data_fim)}</span>
+      <span>⏱ ${it.duracao_seg}s</span><span>#${it.ordem}</span>`;
+    info.append(h, meta);
+
+    const bt = document.createElement("div"); bt.className = "botoes";
+    const bEd = botao("Editar", "", () => editar(it));
+    const bPa = botao(it.ativo ? "Pausar" : "Ativar", "", () => alternar(it));
+    const bEx = botao("Excluir", "perigo", () => excluir(it));
+    bt.append(bEd, bPa, bEx);
+
+    linha.append(mini, info, bt);
+    box.appendChild(linha);
+  });
+}
+function botao(txt, cls, fn) { const b = document.createElement("button"); b.className = "btn peq " + cls; b.textContent = txt; b.onclick = fn; return b; }
+
+async function alternar(it) {
+  const { error } = await sb.from("tv_informativos").update({ ativo: !it.ativo }).eq("id", it.id);
+  if (error) return alert("Erro: " + error.message);
+  carregar();
+}
+
+async function excluir(it) {
+  if (!confirm(`Excluir "${it.titulo}"? Ele sai da TV na hora.`)) return;
+  const { error } = await sb.from("tv_informativos").delete().eq("id", it.id);
+  if (error) return alert("Erro: " + error.message);
+  if (it.imagem_path) await sb.storage.from(cfg.bucket).remove([it.imagem_path]);
+  if (editando?.id === it.id) limparForm();
+  carregar();
+}
+
+/* ---------- INÍCIO ---------- */
+limparForm();
+entrar();
+</script>
+</body>
+</html>

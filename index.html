@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informativos – TV</title>
+<style>
+  :root { --accent:#22c55e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:#000; color:#fff; overflow:hidden; cursor:none;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; }
+
+  #app { position:fixed; inset:0; display:grid; grid-template-rows:8vh 1fr 0.7vh; }
+
+  header { display:flex; align-items:center; justify-content:space-between; padding:0 2.5vw;
+    background:linear-gradient(180deg,#0f1513,#0a0e0d); border-bottom:1px solid #1d2723; z-index:3; }
+  .marca { display:flex; align-items:center; gap:1.2vh; }
+  .marca .ponto { width:1.5vh; height:1.5vh; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 1.5vh var(--accent); animation:pulsa 2s infinite; }
+  .marca b { font-size:2.8vh; letter-spacing:.12em; text-transform:uppercase; }
+  .marca span { font-size:2.2vh; opacity:.55; margin-left:.6vh; }
+  .relogio { text-align:right; line-height:1.05; }
+  .relogio .h { font-size:3.8vh; font-weight:700; font-variant-numeric:tabular-nums; }
+  .relogio .d { font-size:1.7vh; opacity:.6; }
+  @keyframes pulsa { 50% { opacity:.35; } }
+
+  #palco { position:relative; overflow:hidden; background:#000; }
+  .slide { position:absolute; inset:0; opacity:0; transition:opacity 1s ease; }
+  .slide.on { opacity:1; }
+  .slide .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center;
+    filter:blur(45px) brightness(.4); }
+  .slide img.principal { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+
+  .slide.texto { display:flex; flex-direction:column; justify-content:center; padding:6vh 8vw; }
+  .slide.texto::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 85% 15%,rgba(255,255,255,.14),transparent 60%); }
+  .slide.texto .tag { display:inline-block; align-self:flex-start; padding:.8vh 1.8vh; border-radius:99px;
+    background:rgba(0,0,0,.25); font-size:2vh; letter-spacing:.15em; text-transform:uppercase; margin-bottom:3vh; }
+  .slide.texto h1 { font-size:8.5vh; line-height:1.05; font-weight:800; margin-bottom:3.5vh; max-width:85vw; }
+  .slide.texto p { font-size:4.4vh; line-height:1.35; white-space:pre-wrap; max-width:80vw; opacity:.95; }
+
+  #indicador { position:absolute; right:2vw; bottom:2.2vh; display:flex; gap:.9vh; z-index:4; }
+  #indicador i { width:1.2vh; height:1.2vh; border-radius:50%; background:rgba(255,255,255,.3); transition:.3s; }
+  #indicador i.on { background:#fff; width:3.2vh; border-radius:99px; }
+
+  #vazio { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    gap:2vh; background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); text-align:center; }
+  #vazio .grande { font-size:18vh; font-weight:200; font-variant-numeric:tabular-nums; }
+  #vazio .sub { font-size:3vh; opacity:.6; }
+
+  #offline { position:absolute; left:2vw; bottom:2.2vh; z-index:4; display:none; padding:.7vh 1.6vh; border-radius:99px;
+    background:rgba(220,38,38,.85); font-size:1.8vh; }
+
+  #barra { background:#111; }
+  #progresso { height:100%; width:0; background:var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="marca"><div class="ponto"></div><b id="tituloTopo">Informativos</b><span id="localTopo"></span></div>
+    <div class="relogio"><div class="h" id="hora">--:--</div><div class="d" id="data"></div></div>
+  </header>
+
+  <main id="palco">
+    <div id="vazio"><div class="grande" id="horaGrande">--:--</div><div class="sub" id="dataGrande"></div></div>
+    <div id="indicador"></div>
+    <div id="offline">Sem conexão — mostrando os últimos informativos</div>
+  </main>
+
+  <div id="barra"><div id="progresso"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const cfg = window.TV_CONFIG;
+const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
+const $ = id => document.getElementById(id);
+
+$("tituloTopo").textContent = cfg.titulo;
+$("localTopo").textContent = "· " + cfg.local;
+
+let lista = [], idx = -1, timer = null, ativo = null, assinatura = "";
+
+const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
+const chave = it => JSON.stringify([it.id, it.titulo, it.tipo, it.imagem_path, it.texto, it.cor, it.duracao_seg]);
+
+/* ---------- Relógio ---------- */
+function relogio() {
+  const agora = new Date();
+  const h = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: cfg.fuso });
+  const d = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", timeZone: cfg.fuso }).replace(/^./, c => c.toUpperCase());
+  $("hora").textContent = h; $("horaGrande").textContent = h;
+  $("data").textContent = d; $("dataGrande").textContent = d;
+}
+relogio(); setInterval(relogio, 1000);
+
+/* ---------- Dados ---------- */
+async function carregar() {
+  const { data, error } = await sb.from("tv_informativos")
+    .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em")
+    .order("ordem", { ascending: true })
+    .order("criado_em", { ascending: false });
+
+  if (error) { $("offline").style.display = "block"; return; }
+  $("offline").style.display = "none";
+
+  const nova = JSON.stringify(data);
+  if (nova === assinatura) return;           // nada mudou
+  assinatura = nova;
+  lista = data;
+
+  // pré-carrega as imagens
+  lista.forEach(it => { if (it.tipo === "imagem" && it.imagem_path) new Image().src = urlImg(it.imagem_path); });
+
+  if (!lista.length) { pararTudo(); return; }
+  if (!timer) proximo();
+  desenharIndicador();
+}
+
+/* ---------- Slides ---------- */
+function criarSlide(it) {
+  const el = document.createElement("div");
+  el.className = "slide";
+  el.dataset.key = chave(it);
+
+  if (it.tipo === "imagem" && it.imagem_path) {
+    const src = urlImg(it.imagem_path);
+    const fundo = document.createElement("div");
+    fundo.className = "fundo";
+    fundo.style.backgroundImage = `url("${src}")`;
+    const img = document.createElement("img");
+    img.className = "principal"; img.src = src; img.alt = it.titulo;
+    el.append(fundo, img);
+  } else {
+    el.classList.add("texto");
+    el.style.background = it.cor || "#0b5d3b";
+    const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = "Comunicado";
+    const h1 = document.createElement("h1"); h1.textContent = it.titulo;
+    const p = document.createElement("p"); p.textContent = it.texto || "";
+    el.append(tag, h1, p);
+  }
+  return el;
+}
+
+function proximo() {
+  clearTimeout(timer); timer = null;
+  if (!lista.length) { pararTudo(); return; }
+  $("vazio").style.display = "none";
+
+  idx = (idx + 1) % lista.length;
+  const it = lista[idx];
+  const dur = Math.max(3, it.duracao_seg || 12) * 1000;
+
+  if (ativo && ativo.dataset.key === chave(it)) {
+    // mesmo slide (ex.: só 1 informativo): não pisca, só reinicia o tempo
+  } else {
+    const el = criarSlide(it);
+    $("palco").insertBefore(el, $("indicador"));
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const antigo = ativo; ativo = el;
+    if (antigo) { antigo.classList.remove("on"); setTimeout(() => antigo.remove(), 1100); }
+  }
+
+  animarProgresso(dur);
+  desenharIndicador();
+  timer = setTimeout(proximo, dur);
+}
+
+function pararTudo() {
+  clearTimeout(timer); timer = null; idx = -1;
+  if (ativo) { const a = ativo; a.classList.remove("on"); setTimeout(() => a.remove(), 1100); ativo = null; }
+  $("vazio").style.display = "flex";
+  $("indicador").innerHTML = "";
+  const p = $("progresso"); p.style.transition = "none"; p.style.width = "0";
+}
+
+function animarProgresso(ms) {
+  const p = $("progresso");
+  p.style.transition = "none"; p.style.width = "0";
+  void p.offsetWidth;
+  p.style.transition = `width ${ms}ms linear`; p.style.width = "100%";
+}
+
+function desenharIndicador() {
+  const box = $("indicador");
+  box.innerHTML = "";
+  if (lista.length < 2) return;
+  lista.forEach((_, i) => { const b = document.createElement("i"); if (i === idx) b.className = "on"; box.appendChild(b); });
+}
+
+/* ---------- Atualização automática ---------- */
+sb.channel("tv-informativos")
+  .on("postgres_changes", { event: "*", schema: "public", table: "tv_informativos" }, () => setTimeout(carregar, 800))
+  .subscribe();
+
+setInterval(carregar, 60 * 1000);                       // confere a cada 1 min (também troca o dia)
+setTimeout(() => location.reload(), 6 * 60 * 60 * 1000); // recarrega a página a cada 6 h
+
+/* ---------- TV: tela cheia e tela sempre ligada ---------- */
+document.addEventListener("click", () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+});
+async function manterLigada() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
+manterLigada();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
+
+carregar();
+</script>
+</body>
+</html>
