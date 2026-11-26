@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informativos – TV</title>
 <style>
-  :root { --accent:#22c55e; }
+  /* --vh / --vw = 1% da tela (ou da parede inteira, quando são várias TVs juntas) */
+  :root { --accent:#22c55e; --vh:1vh; --vw:1vw; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html,body { height:100%; background:#000; color:#fff; overflow:hidden; cursor:none;
     font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; }
 
-  #app { position:fixed; inset:0; display:grid; grid-template-rows:8vh 1fr 0.7vh; }
+  #app { position:fixed; left:0; top:0; width:100vw; height:100vh; display:grid;
+    grid-template-rows:calc(var(--vh)*8) 1fr calc(var(--vh)*0.7); transform-origin:0 0; }
 
-  header { display:flex; align-items:center; justify-content:space-between; padding:0 2.5vw;
+  header { display:flex; align-items:center; justify-content:space-between; padding:0 calc(var(--vw)*2.5);
     background:linear-gradient(180deg,#0f1513,#0a0e0d); border-bottom:1px solid #1d2723; z-index:3; }
-  .marca { display:flex; align-items:center; gap:1.2vh; }
-  .marca .ponto { width:1.5vh; height:1.5vh; border-radius:50%; background:var(--accent);
-    box-shadow:0 0 1.5vh var(--accent); animation:pulsa 2s infinite; }
-  .marca b { font-size:2.8vh; letter-spacing:.12em; text-transform:uppercase; }
-  .marca span { font-size:2.2vh; opacity:.55; margin-left:.6vh; }
+  .marca { display:flex; align-items:center; gap:calc(var(--vh)*1.2); }
+  .marca .ponto { width:calc(var(--vh)*1.5); height:calc(var(--vh)*1.5); border-radius:50%; background:var(--accent);
+    box-shadow:0 0 calc(var(--vh)*1.5) var(--accent); animation:pulsa 2s infinite; }
+  .marca b { font-size:calc(var(--vh)*2.8); letter-spacing:.12em; text-transform:uppercase; }
+  .marca span { font-size:calc(var(--vh)*2.2); opacity:.55; margin-left:calc(var(--vh)*.6); }
   .relogio { text-align:right; line-height:1.05; }
-  .relogio .h { font-size:3.8vh; font-weight:700; font-variant-numeric:tabular-nums; }
-  .relogio .d { font-size:1.7vh; opacity:.6; }
+  .relogio .h { font-size:calc(var(--vh)*3.8); font-weight:700; font-variant-numeric:tabular-nums; }
+  .relogio .d { font-size:calc(var(--vh)*1.7); opacity:.6; }
   @keyframes pulsa { 50% { opacity:.35; } }
 
   #palco { position:relative; overflow:hidden; background:#000; }
@@ -30,31 +32,34 @@
   .slide .fundo { position:absolute; inset:-6%; background-size:cover; background-position:center;
     filter:blur(45px) brightness(.4); }
   .slide img.principal { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-
-  .slide.texto { display:flex; flex-direction:column; justify-content:center; padding:6vh 8vw; }
-  .slide.texto::after { content:""; position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at 85% 15%,rgba(255,255,255,.14),transparent 60%); }
-  .slide.texto .tag { display:inline-block; align-self:flex-start; padding:.8vh 1.8vh; border-radius:99px;
-    background:rgba(0,0,0,.25); font-size:2vh; letter-spacing:.15em; text-transform:uppercase; margin-bottom:3vh; }
-  .slide.texto h1 { font-size:8.5vh; line-height:1.05; font-weight:800; margin-bottom:3.5vh; max-width:85vw; }
-  .slide.texto p { font-size:4.4vh; line-height:1.35; white-space:pre-wrap; max-width:80vw; opacity:.95; }
-
   .slide.montado .tv-caixa { position:absolute; overflow:hidden; }
 
-  #indicador { position:absolute; right:2vw; bottom:2.2vh; display:flex; gap:.9vh; z-index:4; }
-  #indicador i { width:1.2vh; height:1.2vh; border-radius:50%; background:rgba(255,255,255,.3); transition:.3s; }
-  #indicador i.on { background:#fff; width:3.2vh; border-radius:99px; }
+  .slide.texto { display:flex; flex-direction:column; justify-content:center; padding:calc(var(--vh)*6) calc(var(--vw)*8); }
+  .slide.texto::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 85% 15%,rgba(255,255,255,.14),transparent 60%); }
+  .slide.texto .tag { display:inline-block; align-self:flex-start; padding:calc(var(--vh)*.8) calc(var(--vh)*1.8); border-radius:99px;
+    background:rgba(0,0,0,.25); font-size:calc(var(--vh)*2); letter-spacing:.15em; text-transform:uppercase; margin-bottom:calc(var(--vh)*3); }
+  .slide.texto h1 { font-size:calc(var(--vh)*8.5); line-height:1.05; font-weight:800; margin-bottom:calc(var(--vh)*3.5); max-width:calc(var(--vw)*85); }
+  .slide.texto p { font-size:calc(var(--vh)*4.4); line-height:1.35; white-space:pre-wrap; max-width:calc(var(--vw)*80); opacity:.95; }
+
+  #indicador { position:absolute; right:calc(var(--vw)*2); bottom:calc(var(--vh)*2.2); display:flex; gap:calc(var(--vh)*.9); z-index:4; }
+  #indicador i { width:calc(var(--vh)*1.2); height:calc(var(--vh)*1.2); border-radius:50%; background:rgba(255,255,255,.3); transition:.3s; }
+  #indicador i.on { background:#fff; width:calc(var(--vh)*3.2); border-radius:99px; }
 
   #vazio { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
-    gap:2vh; background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); text-align:center; }
-  #vazio .grande { font-size:18vh; font-weight:200; font-variant-numeric:tabular-nums; }
-  #vazio .sub { font-size:3vh; opacity:.6; }
+    gap:calc(var(--vh)*2); background:radial-gradient(circle at 50% 40%,#13201a,#000 70%); text-align:center; }
+  #vazio .grande { font-size:calc(var(--vh)*18); font-weight:200; font-variant-numeric:tabular-nums; }
+  #vazio .sub { font-size:calc(var(--vh)*3); opacity:.6; }
 
-  #offline { position:absolute; left:2vw; bottom:2.2vh; z-index:4; display:none; padding:.7vh 1.6vh; border-radius:99px;
-    background:rgba(220,38,38,.85); font-size:1.8vh; }
+  #offline { position:absolute; left:calc(var(--vw)*2); bottom:calc(var(--vh)*2.2); z-index:4; display:none;
+    padding:calc(var(--vh)*.7) calc(var(--vh)*1.6); border-radius:99px; background:rgba(220,38,38,.85); font-size:calc(var(--vh)*1.8); }
 
   #barra { background:#111; }
   #progresso { height:100%; width:0; background:var(--accent); }
+
+  /* número da TV (aparece só nos primeiros segundos, para ajudar a instalar) */
+  #numTela { position:fixed; left:2vw; top:12vh; z-index:9; font-size:6vh; font-weight:800; background:rgba(0,0,0,.7);
+    padding:1vh 2vh; border-radius:1vh; display:none; }
 </style>
 </head>
 <body>
@@ -72,6 +77,7 @@
 
   <div id="barra"><div id="progresso"></div></div>
 </div>
+<div id="numTela"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -84,10 +90,33 @@ const $ = id => document.getElementById(id);
 $("tituloTopo").textContent = cfg.titulo;
 $("localTopo").textContent = "· " + cfg.local;
 
-let lista = [], idx = -1, timer = null, ativo = null, assinatura = "";
+/* ---------- Várias TVs (opções no link) ----------
+   ?tela=2&grade=2x2  → parede: as TVs formam UMA tela grande (cada uma mostra um pedaço)
+   ?tela=2&modo=fila  → cada TV mostra um informativo diferente, todas trocando juntas
+   sem nada           → todas mostram o mesmo informativo, sincronizadas pelo relógio   */
+const P = new URLSearchParams(location.search);
+const TELA = Math.max(1, parseInt(P.get("tela")) || 1);
+const G = (P.get("grade") || "").match(/^(\d+)x(\d+)$/i);
+const COLS = G ? +G[1] : 1, ROWS = G ? +G[2] : 1;
+const FILA = (P.get("modo") || "").toLowerCase() === "fila";
+
+if (COLS * ROWS > 1) {
+  const i = (TELA - 1) % (COLS * ROWS), c = i % COLS, r = Math.floor(i / COLS);
+  document.documentElement.style.setProperty("--vh", ROWS + "vh");
+  document.documentElement.style.setProperty("--vw", COLS + "vw");
+  Object.assign($("app").style, { width: COLS * 100 + "vw", height: ROWS * 100 + "vh", transform: `translate(${-c * 100}vw, ${-r * 100}vh)` });
+}
+if (P.get("tela")) {
+  $("numTela").textContent = "TV " + TELA + (G ? ` de ${COLS * ROWS}` : "");
+  $("numTela").style.display = "block";
+  setTimeout(() => $("numTela").style.display = "none", 15000);
+}
+
+let lista = [], idx = -1, timer = null, ativo = null, assinatura = "", versao = "";
 
 const urlImg = p => `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
 const chave = it => JSON.stringify([it.id, it.titulo, it.tipo, it.imagem_path, it.texto, it.cor, it.duracao_seg, it.layout]);
+const duracao = it => Math.max(3, it.duracao_seg || 12) * 1000;
 
 /* ---------- Relógio ---------- */
 function relogio() {
@@ -100,29 +129,43 @@ function relogio() {
 relogio(); setInterval(relogio, 1000);
 
 /* ---------- Dados ---------- */
+function imagensDe(it) {
+  if (it.tipo === "imagem" && it.imagem_path) return [urlImg(it.imagem_path)];
+  if (it.tipo === "montado") return TVRender.imagens(it.layout).map(urlImg);
+  return [];
+}
+
+// espera as imagens baixarem antes de trocar (internet lenta) — no máx. 60 s
+function preCarregar(srcs) {
+  const todas = Promise.all(srcs.map(s => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = s; })));
+  return Promise.race([todas, new Promise(ok => setTimeout(ok, 60000))]);
+}
+
+function conexao(ok) { $("offline").style.display = ok ? "none" : "block"; }
+
 async function carregar() {
   const { data, error } = await sb.from("tv_informativos")
     .select("id,titulo,tipo,imagem_path,texto,cor,duracao_seg,ordem,criado_em,layout")
     .order("ordem", { ascending: true })
-    .order("criado_em", { ascending: false });
-
-  if (error) { $("offline").style.display = "block"; return; }
-  $("offline").style.display = "none";
+    .order("criado_em", { ascending: false })
+    .order("id", { ascending: true });
+  if (error) { conexao(false); return; }
+  conexao(true);
 
   const nova = JSON.stringify(data);
-  if (nova === assinatura) return;           // nada mudou
+  if (nova === assinatura) return;
+  await preCarregar(data.flatMap(imagensDe));
   assinatura = nova;
   lista = data;
+  agendar();
+}
 
-  // pré-carrega as imagens
-  lista.forEach(it => {
-    if (it.tipo === "imagem" && it.imagem_path) new Image().src = urlImg(it.imagem_path);
-    if (it.tipo === "montado") TVRender.imagens(it.layout).forEach(p => new Image().src = urlImg(p));
-  });
-
-  if (!lista.length) { pararTudo(); return; }
-  if (!timer) proximo();
-  desenharIndicador();
+// pergunta "mudou algo?" — resposta minúscula, ideal para internet fraca
+async function verificar() {
+  const { data, error } = await sb.rpc("tv_versao");
+  if (error) { conexao(false); return; }
+  conexao(true);
+  if (data !== versao) { versao = data; carregar(); }
 }
 
 /* ---------- Slides ---------- */
@@ -157,29 +200,32 @@ function criarSlide(it) {
   return el;
 }
 
-function proximo() {
+function exibir(it) {
+  if (ativo && ativo.dataset.key === chave(it)) return;   // já está na tela
+  const el = criarSlide(it);
+  $("palco").insertBefore(el, $("indicador"));
+  encaixar(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  const antigo = ativo; ativo = el;
+  if (antigo) { antigo.classList.remove("on"); setTimeout(() => antigo.remove(), 1100); }
+}
+
+// Todas as TVs calculam o slide pelo relógio → ficam sincronizadas sem conversar entre si
+function agendar() {
   clearTimeout(timer); timer = null;
   if (!lista.length) { pararTudo(); return; }
   $("vazio").style.display = "none";
 
-  idx = (idx + 1) % lista.length;
-  const it = lista[idx];
-  const dur = Math.max(3, it.duracao_seg || 12) * 1000;
+  const durs = lista.map(duracao);
+  const ciclo = durs.reduce((a, b) => a + b, 0);
+  let t = Date.now() % ciclo, i = 0;
+  while (t >= durs[i]) { t -= durs[i]; i++; }
 
-  if (ativo && ativo.dataset.key === chave(it)) {
-    // mesmo slide (ex.: só 1 informativo): não pisca, só reinicia o tempo
-  } else {
-    const el = criarSlide(it);
-    $("palco").insertBefore(el, $("indicador"));
-    encaixar(el);
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
-    const antigo = ativo; ativo = el;
-    if (antigo) { antigo.classList.remove("on"); setTimeout(() => antigo.remove(), 1100); }
-  }
-
-  animarProgresso(dur);
+  idx = FILA ? (i + TELA - 1) % lista.length : i;
+  exibir(lista[idx]);
+  animarProgresso(durs[i], t);
   desenharIndicador();
-  timer = setTimeout(proximo, dur);
+  timer = setTimeout(agendar, durs[i] - t + 20);
 }
 
 // mantém a tela montada em 16:9, centralizada no espaço disponível
@@ -202,11 +248,11 @@ function pararTudo() {
   const p = $("progresso"); p.style.transition = "none"; p.style.width = "0";
 }
 
-function animarProgresso(ms) {
+function animarProgresso(total, passado) {
   const p = $("progresso");
-  p.style.transition = "none"; p.style.width = "0";
+  p.style.transition = "none"; p.style.width = (passado / total * 100) + "%";
   void p.offsetWidth;
-  p.style.transition = `width ${ms}ms linear`; p.style.width = "100%";
+  p.style.transition = `width ${total - passado}ms linear`; p.style.width = "100%";
 }
 
 function desenharIndicador() {
@@ -218,11 +264,15 @@ function desenharIndicador() {
 
 /* ---------- Atualização automática ---------- */
 sb.channel("tv-informativos")
-  .on("postgres_changes", { event: "*", schema: "public", table: "tv_informativos" }, () => setTimeout(carregar, 800))
+  .on("postgres_changes", { event: "*", schema: "public", table: "tv_informativos" }, () => setTimeout(verificar, 500))
   .subscribe();
 
-setInterval(carregar, 60 * 1000);                       // confere a cada 1 min (também troca o dia)
-setTimeout(() => location.reload(), 6 * 60 * 60 * 1000); // recarrega a página a cada 6 h
+setInterval(verificar, 10 * 1000);   // confere a cada 10 s (consulta bem leve)
+
+// a cada 6 h recarrega a página — mas só se a internet estiver funcionando (senão a TV ficaria em branco)
+setInterval(() => {
+  fetch(location.href, { cache: "no-store" }).then(r => { if (r.ok) location.reload(); }).catch(() => {});
+}, 6 * 60 * 60 * 1000);
 
 /* ---------- TV: tela cheia e tela sempre ligada ---------- */
 document.addEventListener("click", () => {
@@ -232,7 +282,7 @@ async function manterLigada() { try { await navigator.wakeLock?.request("screen"
 manterLigada();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
 
-carregar();
+verificar();
 </script>
 </body>
 </html>
