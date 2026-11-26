@@ -288,7 +288,11 @@ function tique() {
   const naParede = lista.filter(it => it.parede);
   let emParede = false, tParede = 0;
 
-  if (naParede.length) {
+  const forcadoAte = config.parede_agora_ate ? new Date(config.parede_agora_ate).getTime() : 0;
+  if (naParede.length && forcadoAte > agora) {          // botão "Mostrar parede agora"
+    const total = naParede.reduce((a, it) => a + dur(it), 0);
+    emParede = true; tParede = Math.max(0, total - (forcadoAte - agora));
+  } else if (naParede.length) {
     const intervalo = (config.parede_min || 0) * 60000;
     const ciclo = intervalo + naParede.reduce((a, it) => a + dur(it), 0);
     const t = agora % ciclo;
@@ -329,7 +333,7 @@ function preCarregar(srcs) {
 function conexao(ok) { $("offline").style.display = ok ? "none" : "block"; }
 
 async function carregar() {
-  const rb = await sb.from("tv_blocos").select("id,codigo,nome,grade,parede_min,relogio").order("id");
+  const rb = await sb.from("tv_blocos").select("id,codigo,nome,grade,parede_min,relogio,parede_agora_ate").order("id");
   if (rb.error) { conexao(false); return; }
   const bloco = rb.data.find(b => b.codigo === BLOCO) || rb.data[0];
   if (!bloco) { conexao(true); return; }

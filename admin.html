@@ -234,7 +234,8 @@
           <div class="linha-inline">Entra a cada <input type="number" id="cfgParede" min="0" max="1440"> minutos
             <span class="ajuda" style="margin:0">(0 = só a parede)</span></div>
           <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="cfgRelogio"> Mostrar relógio no canto dos informativos</label>
-          <div class="acoes"><button type="button" class="btn primario peq" id="btnCfg">Salvar configuração</button></div>
+          <div class="acoes"><button type="button" class="btn primario peq" id="btnCfg">Salvar configuração</button>
+            <button type="button" class="btn peq" id="btnParedeAgora">▶ Mostrar parede agora</button></div>
           <div class="msg" id="msgCfg"></div>
         </div>
       </div>
@@ -639,6 +640,16 @@ $("btnIdent").onclick = async () => {
   msg($("msgParede"), "🔦 Em até 5 s cada TV mostra o código dela em letras grandes (por 40 s).", "ok");
 };
 $("btnParede").onclick = carregarParede;
+$("btnParedeAgora").onclick = async () => {
+  const par = todosItens.filter(i => i.bloco_id === tvCfg.id && i.parede && status(i) === "noar");
+  if (!par.length) return msg($("msgCfg"), "Este bloco não tem conteúdo de Parede no ar.", "erro");
+  const { data } = await sb.from("tv_informativos").select("duracao_seg").in("id", par.map(i => i.id));
+  const total = (data || []).reduce((a, i) => a + Math.max(3, i.duracao_seg || 12), 0);
+  const ate = new Date(Date.now() + total * 1000 + 6000).toISOString();   // +6 s para todas as TVs perceberem
+  const { error } = await sb.from("tv_blocos").update({ parede_agora_ate: ate }).eq("id", tvCfg.id);
+  if (error) return msg($("msgCfg"), "Erro: " + error.message, "erro");
+  msg($("msgCfg"), `▶ Em até 5 s a parede entra em todas as TVs deste bloco (${total} s).`, "ok");
+};
 $("btnNovoBloco2").onclick = () => $("btnNovoBloco").click();
 setInterval(() => { if (!$("telaSistema").classList.contains("esconde")) carregarParede(); }, 15000);
 
